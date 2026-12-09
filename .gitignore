@@ -1,0 +1,31 @@
+# Secrets / local config
+.env
+
+# Data (not redistributed; see README "Data and licences")
+data/raw/*
+data/rdf/*
+!data/raw/.gitkeep
+!data/rdf/.gitkeep
+
+# Benchmark outputs
+results/*
+!results/.gitkeep
+
+# Third-party repo cloned for condition C
+vendor/*
+!vendor/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
