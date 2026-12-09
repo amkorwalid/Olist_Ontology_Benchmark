@@ -1,0 +1,137 @@
+@prefix ex:   <http://example.org/olist#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# TBox for the Olist marketing funnel + e-commerce graph.
+# Names match src/etl/to_rdf.py exactly. Axioms stay within OWL Micro (domain/range, subClassOf,
+# inverseOf, disjointWith) so the /olist-inf reasoner can use them. Cardinality and date-order
+# rules live in shapes.ttl (SHACL), not here.
+
+<http://example.org/olist> a owl:Ontology ;
+    rdfs:label "Olist marketing and e-commerce ontology" ;
+    rdfs:comment "Leads become closed deals, deals create sellers, sellers fulfil order items in customer orders." .
+
+# ---------- Funnel (marketing) ----------
+
+ex:Lead a owl:Class ;
+    rdfs:label "Lead" ;
+    rdfs:comment "A marketing qualified lead (MQL): a prospective seller who first contacted Olist." ;
+    owl:disjointWith ex:Seller .
+
+ex:Deal a owl:Class ;
+    rdfs:label "Deal" ;
+    rdfs:comment "A closed (won) deal: a lead that was converted into a seller relationship." .
+
+ex:LeadOrigin a owl:Class ;
+    rdfs:label "Lead origin" ;
+    rdfs:comment "Marketing channel the lead came from (organic search, paid search, social, ...)." .
+
+ex:LandingPage a owl:Class ;
+    rdfs:label "Landing page" .
+
+ex:BusinessSegment a owl:Class ;
+    rdfs:label "Business segment" ;
+    rdfs:comment "Seller's declared segment, e.g. home decor, health beauty." .
+
+ex:BusinessType a owl:Class ;
+    rdfs:label "Business type" ;
+    rdfs:comment "Reseller, manufacturer or other." .
+
+# ---------- Commerce ----------
+
+ex:Seller a owl:Class ; rdfs:label "Seller" .
+ex:Customer a owl:Class ; rdfs:label "Customer" .
+ex:Product a owl:Class ; rdfs:label "Product" .
+ex:ProductCategory a owl:Class ; rdfs:label "Product category" .
+ex:Order a owl:Class ; rdfs:label "Order" .
+ex:OrderItem a owl:Class ;
+    rdfs:label "Order item" ;
+    rdfs:comment "One line of an order: one product from one seller at a price and freight value." .
+ex:Review a owl:Class ; rdfs:label "Review" .
+
+# ---------- Object properties: funnel ----------
+
+ex:hasOrigin a owl:ObjectProperty ; rdfs:domain ex:Lead ; rdfs:range ex:LeadOrigin .
+ex:arrivedVia a owl:ObjectProperty ; rdfs:domain ex:Lead ; rdfs:range ex:LandingPage .
+
+ex:derivedFrom a owl:ObjectProperty ;
+    rdfs:label "derived from" ;
+    rdfs:comment "The lead a deal was won from." ;
+    rdfs:domain ex:Deal ; rdfs:range ex:Lead ;
+    owl:inverseOf ex:convertedTo .
+ex:convertedTo a owl:ObjectProperty ; rdfs:domain ex:Lead ; rdfs:range ex:Deal .
+
+ex:producesSeller a owl:ObjectProperty ;
+    rdfs:comment "The seller account a deal resulted in." ;
+    rdfs:domain ex:Deal ; rdfs:range ex:Seller .
+ex:hasBusinessSegment a owl:ObjectProperty ; rdfs:domain ex:Deal ; rdfs:range ex:BusinessSegment .
+ex:hasBusinessType a owl:ObjectProperty ; rdfs:domain ex:Deal ; rdfs:range ex:BusinessType .
+
+# ---------- Object properties: commerce ----------
+
+ex:sells a owl:ObjectProperty ;
+    rdfs:comment "Seller has sold this product (derived from order items)." ;
+    rdfs:domain ex:Seller ; rdfs:range ex:Product .
+ex:belongsToCategory a owl:ObjectProperty ; rdfs:domain ex:Product ; rdfs:range ex:ProductCategory .
+ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Customer .
+ex:containsItem a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:OrderItem .
+ex:ofProduct a owl:ObjectProperty ; rdfs:domain ex:OrderItem ; rdfs:range ex:Product .
+ex:soldBy a owl:ObjectProperty ; rdfs:domain ex:OrderItem ; rdfs:range ex:Seller .
+ex:hasReview a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Review .
+
+# ---------- Datatype properties: Lead / Deal ----------
+
+ex:firstContactDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:Lead ; rdfs:range xsd:date .
+ex:wonDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:dateTime .
+ex:leadType a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:string .
+ex:leadBehaviourProfile a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:string .
+ex:hasCompany a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:boolean .
+ex:hasGtin a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:boolean .
+ex:averageStock a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:string .
+ex:declaredProductCatalogSize a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:decimal .
+ex:declaredMonthlyRevenue a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:decimal .
+ex:sdrId a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:string ;
+    rdfs:comment "Sales development rep who qualified the lead." .
+ex:srId a owl:DatatypeProperty ; rdfs:domain ex:Deal ; rdfs:range xsd:string ;
+    rdfs:comment "Sales rep who closed the deal." .
+
+# ---------- Datatype properties: Seller / Customer / Product / Category ----------
+
+ex:sellerZipCodePrefix a owl:DatatypeProperty ; rdfs:domain ex:Seller .
+ex:sellerCity a owl:DatatypeProperty ; rdfs:domain ex:Seller ; rdfs:range xsd:string .
+ex:sellerState a owl:DatatypeProperty ; rdfs:domain ex:Seller ; rdfs:range xsd:string .
+ex:customerUniqueId a owl:DatatypeProperty ; rdfs:domain ex:Customer ; rdfs:range xsd:string ;
+    rdfs:comment "Stable person identifier. customer_id is per order, so one person can have several Customer nodes." .
+ex:customerZipCodePrefix a owl:DatatypeProperty ; rdfs:domain ex:Customer .
+ex:customerCity a owl:DatatypeProperty ; rdfs:domain ex:Customer ; rdfs:range xsd:string .
+ex:customerState a owl:DatatypeProperty ; rdfs:domain ex:Customer ; rdfs:range xsd:string .
+
+ex:productNameLength a owl:DatatypeProperty ; rdfs:domain ex:Product ; rdfs:range xsd:integer .
+ex:productDescriptionLength a owl:DatatypeProperty ; rdfs:domain ex:Product ; rdfs:range xsd:integer .
+ex:productPhotosQty a owl:DatatypeProperty ; rdfs:domain ex:Product ; rdfs:range xsd:integer .
+ex:productWeightG a owl:DatatypeProperty ; rdfs:domain ex:Product ; rdfs:range xsd:integer .
+ex:productLengthCm a owl:DatatypeProperty ; rdfs:domain ex:Product ; rdfs:range xsd:integer .
+ex:productHeightCm a owl:DatatypeProperty ; rdfs:domain ex:Product ; rdfs:range xsd:integer .
+ex:productWidthCm a owl:DatatypeProperty ; rdfs:domain ex:Product ; rdfs:range xsd:integer .
+ex:englishName a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:ProductCategory ; rdfs:range xsd:string .
+
+# ---------- Datatype properties: Order / OrderItem / Review ----------
+
+ex:orderStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:Order ; rdfs:range xsd:string .
+ex:orderPurchaseTimestamp a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:dateTime .
+ex:orderApprovedAt a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:dateTime .
+ex:orderDeliveredCarrierDate a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:dateTime .
+ex:orderDeliveredCustomerDate a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:dateTime .
+ex:orderEstimatedDeliveryDate a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:dateTime .
+
+ex:shippingLimitDate a owl:DatatypeProperty ; rdfs:domain ex:OrderItem ; rdfs:range xsd:dateTime .
+ex:price a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:OrderItem ; rdfs:range xsd:decimal .
+ex:freightValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:OrderItem ; rdfs:range xsd:decimal .
+
+ex:reviewScore a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:Review ; rdfs:range xsd:integer .
+ex:reviewCommentTitle a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:range xsd:string .
+ex:reviewCommentMessage a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:range xsd:string .
+ex:reviewCreationDate a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:range xsd:dateTime .
+ex:reviewAnswerTimestamp a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:range xsd:dateTime .
