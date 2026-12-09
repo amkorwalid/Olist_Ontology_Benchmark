@@ -1,0 +1,92 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports: ["5432:5432"]
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    networks: [kg-net]
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports: ["127.0.0.1:5050:80"]
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [kg-net]
+
+  fuseki:
+    build:
+      context: ./docker/fuseki
+      args:
+        FUSEKI_VERSION: ${FUSEKI_VERSION}
+    environment:
+      ADMIN_PASSWORD: ${FUSEKI_ADMIN_PASSWORD}
+      JVM_ARGS: ${FUSEKI_JVM_ARGS}
+    ports: ["3030:3030"]
+    volumes:
+      - fuseki-data:/fuseki/databases
+    networks: [kg-net]
+
+  etl:
+    build: { context: ., dockerfile: docker/python/Dockerfile }
+    command: python -m src.etl.run_all
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./ontology:/app/ontology:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      fuseki: { condition: service_healthy }
+    profiles: [jobs]
+    networks: [kg-net]
+
+  auto-ontology:
+    build: ./vendor/auto-ontology   # cloned NVIDIA repo; see its README
+    env_file: .env
+    depends_on:
+      postgres: { condition: service_healthy }
+    profiles: [condition-c]
+    networks: [kg-net]
+
+  benchmark:
+    build: { context: ., dockerfile: docker/python/Dockerfile }
+    command: python -m src.benchmark.runner --conditions A B C
+    env_file: .env
+    volumes:
+      - ./results:/app/results
+      - ./src/benchmark/questions.yaml:/app/src/benchmark/questions.yaml:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      fuseki: { condition: service_healthy }
+    profiles: [jobs]
+    networks: [kg-net]
+
+  app:
+    build: { context: ., dockerfile: docker/python/Dockerfile }
+    command: streamlit run src/app/streamlit_app.py --server.address 0.0.0.0
+    env_file: .env
+    ports: ["8501:8501"]
+    depends_on: [fuseki]
+    networks: [kg-net]
+
+volumes:
+  pg-data:
+  fuseki-data:
+  pgadmin-data:
+
+networks:
+  kg-net:
