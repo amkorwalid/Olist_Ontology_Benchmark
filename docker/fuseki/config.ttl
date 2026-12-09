@@ -1,0 +1,41 @@
+@prefix :        <#> .
+@prefix fuseki:  <http://jena.apache.org/fuseki#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ja:      <http://jena.hpl.hp.com/2005/11/Assembler#> .
+@prefix tdb2:    <http://jena.apache.org/2016/tdb#> .
+
+[] rdf:type fuseki:Server ;
+   fuseki:services ( :service :serviceInf ) .
+
+# --- /olist : plain TDB2 dataset, read/write (ETL loads here; benchmark condition B queries here)
+:service rdf:type fuseki:Service ;
+    fuseki:name "olist" ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ;  fuseki:name "sparql" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ;  fuseki:name "query" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:update ; fuseki:name "update" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:gsp-rw ; fuseki:name "data" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:gsp-r ;  fuseki:name "get" ] ;
+    fuseki:dataset :tdbDataset .
+
+# --- /olist-inf : read-only OWL reasoning view over the same TDB2 data
+:serviceInf rdf:type fuseki:Service ;
+    fuseki:name "olist-inf" ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ; fuseki:name "sparql" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ; fuseki:name "query" ] ;
+    fuseki:dataset :infDataset .
+
+:tdbDataset rdf:type tdb2:DatasetTDB2 ;
+    tdb2:location "/fuseki/databases/olist" .
+
+:infDataset rdf:type ja:RDFDataset ;
+    ja:defaultGraph :infModel .
+
+:infModel rdf:type ja:InfModel ;
+    ja:baseModel :tdbGraph ;
+    # Lighter alternatives: OWLMicroFBRuleReasoner (used here), RDFSExptRuleReasoner.
+    # Switch if memory is tight; the full OWLFBRuleReasoner is considerably heavier.
+    ja:reasoner [ ja:reasonerURL <http://jena.hpl.hp.com/2003/OWLMicroFBRuleReasoner> ] .
+
+:tdbGraph rdf:type tdb2:GraphTDB2 ;
+    tdb2:dataset :tdbDataset .
