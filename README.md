@@ -76,7 +76,7 @@ olist-kg-benchmark/
 ├── README.md
 ├── data/
 │   ├── raw/                  # Kaggle CSVs (git-ignored)
-│   └── rdf/                  # generated Turtle files (git-ignored)
+│   └── rdf/                  # generated N-Triples files (git-ignored)
 ├── docker/
 │   ├── fuseki/
 │   │   ├── Dockerfile        # Jena Fuseki built from the Apache distribution
@@ -144,6 +144,7 @@ Then open:
 
 - Fuseki UI and SPARQL endpoint: http://localhost:3030
 - Demo app: http://localhost:8501
+- pgAdmin (after `docker compose up -d pgadmin`): http://localhost:5050
 
 ---
 
@@ -152,6 +153,7 @@ Then open:
 | Service | Image | Port | Role |
 | --- | --- | --- | --- |
 | `postgres` | `pgvector/pgvector` | 5432 | Relational copy of Olist; used by condition A and by Auto Ontology |
+| `pgadmin` | `dpage/pgadmin4` | 5050 | Web UI for PostgreSQL (local only) |
 | `fuseki` | built from `docker/fuseki` | 3030 | Apache Jena Fuseki triple store and SPARQL endpoint (condition B) |
 | `etl` | built from `docker/python` | – | One-off job: download, clean, load SQL, generate and load RDF |
 | `auto-ontology` | built from the NVIDIA repo | see its README | Generates the semantic layer from PostgreSQL (condition C) |
@@ -176,6 +178,19 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       retries: 10
+    networks: [kg-net]
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports: ["127.0.0.1:5050:80"]
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres: { condition: service_healthy }
     networks: [kg-net]
 
   fuseki:
@@ -236,6 +251,7 @@ services:
 volumes:
   pg-data:
   fuseki-data:
+  pgadmin-data:
 
 networks:
   kg-net:
@@ -256,6 +272,10 @@ POSTGRES_PASSWORD=change-me
 POSTGRES_DB=olist
 POSTGRES_HOST=postgres
 POSTGRES_PORT=5432
+
+# pgAdmin (Postgres web UI)
+PGADMIN_EMAIL=admin@example.com
+PGADMIN_PASSWORD=change-me
 
 # Apache Jena Fuseki
 FUSEKI_VERSION=<latest-stable-version>
@@ -287,7 +307,7 @@ The `etl` service runs these steps in order (`src/etl/run_all.py`). You can also
 ```bash
 docker compose run --rm etl python -m src.etl.download        # 1. fetch both Kaggle datasets into data/raw
 docker compose run --rm etl python -m src.etl.load_postgres   # 2. clean and load CSVs into PostgreSQL
-docker compose run --rm etl python -m src.etl.to_rdf          # 3. map rows to RDF instances in data/rdf
+docker compose run --rm etl python -m src.etl.to_rdf          # 3. map cleaned PostgreSQL rows to RDF instances (.nt) in data/rdf
 docker compose run --rm etl python -m src.etl.load_fuseki     # 4. upload ontology + instances to Fuseki
 ```
 
