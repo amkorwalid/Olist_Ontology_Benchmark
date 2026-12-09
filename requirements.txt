@@ -1,0 +1,20 @@
+# Data / ETL
+pandas>=2.2
+SQLAlchemy>=2.0
+psycopg[binary]>=3.2
+kaggle>=1.6
+six>=1.16            # kaggle imports it without declaring it
+python-dotenv>=1.0
+requests>=2.32
+
+# RDF / OWL / SPARQL / SHACL
+rdflib>=7.0
+SPARQLWrapper>=2.0
+pyshacl>=0.26
+
+# Benchmark
+PyYAML>=6.0
+matplotlib>=3.8
+
+# Demo app
+streamlit>=1.40
