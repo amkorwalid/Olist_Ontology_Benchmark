@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Olist",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "olist",
+      "Username": "olist",
+      "SSLMode": "prefer"
+    }
+  }
+}
