@@ -17,8 +17,17 @@ The comparison is on **executed results scored against gold answers**, not on th
 ## Current state
 
 - **Working on the real data:** the Docker stack, the four-step ETL, the ontology (`ontology/olist.ttl`) and a graph explorer app. Fuseki `/olist` holds about 8.2M instance triples (more than half are geolocation points) plus 16 classes, 17 object and 49 datatype properties. Sample SQL and SPARQL answers match.
-- **Not built:** `src/benchmark/` (empty package), `ontology/shapes.ttl`, and the `vendor/auto-ontology` clone needed for condition C. `/olist-inf` has not been queried at this data size.
+- **Questions:** `src/benchmark/questions.json` holds 30 proposed questions (not frozen yet).
+- **Not built:** the benchmark harness (`src/benchmark/` has no code), `ontology/shapes.ttl`, and the `vendor/auto-ontology` clone needed for condition C. `/olist-inf` has not been queried at this data size.
 - There are no tests or linter. Changes are checked by running the step and comparing the same question in SQL and SPARQL.
+
+## Benchmark questions
+
+Each entry has `id`, `difficulty`, `topics`, `question`, `answer`, `sql` and `sparql`; `meta.scoring_notes` states the comparison rules. Each answer came from the gold SQL and was returned identically by the gold SPARQL.
+
+- Compare values by position, and round to 2 decimals first: SPARQL returns raw decimals with about 24 places.
+- `README.md` and `docker-compose.yml` (a volume mount on the `benchmark` service) still say `questions.yaml`. Align them with the JSON file when building the harness.
+- After changing a question or the data mapping, rerun both gold queries: SPARQL raises no error for a misspelled property, it just returns nothing.
 
 ## Commands
 
@@ -60,6 +69,7 @@ One data flow feeds two stores, so that all benchmark conditions see the same da
 - rdflib's `Literal.n3()` triple-quotes multi-line strings, which is invalid N-Triples. `to_rdf.py` escapes strings with `json.dumps`.
 - The `kaggle` package imports `six` without declaring it; keep it in `requirements.txt`.
 - Postgres and pgAdmin passwords are set when their volume is first created. Editing `.env` later does not change them.
+- Jena's `fn:days-from-duration` drops the minus sign of a negative duration; the gold queries apply the sign explicitly.
 - Fuseki admin endpoints (`/$/**`) need basic auth (`admin` / `FUSEKI_ADMIN_PASSWORD`); data and query endpoints are open. `/olist-inf` is a read-only OWL Micro reasoning view of the same data.
 
 ## Data facts that affect gold queries
@@ -68,10 +78,11 @@ One data flow feeds two stores, so that all benchmark conditions see the same da
 - One deal has `won_date` before the lead's `first_contact_date`.
 - An order can have several payments and several items: joining both multiplies money.
 - Some zip prefixes used by customers or sellers have no geolocation record.
+- `sellers` has 3,095 rows but the graph has 3,557 `Seller`s (it adds the 462 deal sellers with no sales), so an unfiltered seller count differs between SQL and SPARQL.
 
 ## Project rules from the spec
 
-- **Freeze `questions.yaml` before running any condition**, so the question set isn't tuned to one approach. It holds 30–50 questions across simple, join, aggregation and multi-hop difficulty, each with a verified gold query computed once and stored with the question.
+- **Freeze `questions.json` before running any condition**, so the question set isn't tuned to one approach. It holds 30–50 questions across simple, join, aggregation and multi-hop difficulty, each with a verified gold query computed once and stored with the question.
 - SQL versus SPARQL difficulty is a known confounder. Account for it when interpreting results.
 - Metrics: execution accuracy, valid query rate, hallucination rate (non-existent table, column, class or property), attempts to success, and cost and latency. Report overall and per difficulty level.
 - Planned ontology constraints: each `Deal` has exactly one `Lead`, each `Result` has exactly one `Campaign`, `Lead` and `Seller` are disjoint, and `wonDate` is later than `firstContactDate` (SHACL in `ontology/shapes.ttl` or a SPARQL check).
