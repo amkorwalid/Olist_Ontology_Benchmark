@@ -229,11 +229,13 @@ services:
 
   benchmark:
     build: { context: ., dockerfile: docker/python/Dockerfile }
-    command: python -m src.benchmark.runner --conditions A B C
+    command: python -m src.benchmark.runner
     env_file: .env
     volumes:
       - ./results:/app/results
-      - ./src/benchmark/questions.json:/app/src/benchmark/questions.json:ro
+      - ./src:/app/src:ro
+      - ./ontology:/app/ontology:ro
+      - ./docker/postgres/init:/app/docker/postgres/init:ro
     depends_on:
       postgres: { condition: service_healthy }
       fuseki: { condition: service_started }
@@ -289,9 +291,13 @@ KAGGLE_USERNAME=your-kaggle-username
 KAGGLE_KEY=your-kaggle-key
 
 # LLM used by the benchmark
-LLM_PROVIDER=your-provider
+LLM_PROVIDER=groq          # gemini | groq | deepseek | openai
 LLM_MODEL=your-model-name
-LLM_API_KEY=your-api-key
+# one key per provider you use
+GEMINI_API_KEY=
+GROQ_API_KEY=
+DEEPSEEK_API_KEY=
+OPENAI_API_KEY=
 LLM_TEMPERATURE=0
 
 # NVIDIA Auto Ontology
@@ -324,25 +330,29 @@ If you'd rather not use the Kaggle API, download both datasets manually and unzi
 
 ## Running the benchmark
 
+Conditions A and B work. Put a key for at least one provider in `.env`, then:
+
 ```bash
-# 1. Clone NVIDIA Auto Ontology into vendor/ and follow its README for configuration
-git clone https://github.com/NVIDIA/auto-ontology.git vendor/auto-ontology
-
-# 2. Start it and let it generate the semantic layer from PostgreSQL
-docker compose --profile condition-c up -d auto-ontology
-
-# 3. Run all three conditions
-docker compose run --rm benchmark
-
-# Or a single condition
-docker compose run --rm benchmark python -m src.benchmark.runner --conditions B
+docker compose run --rm benchmark python -m src.benchmark.runner --dry-run                        # prompt sizes, no key needed
+docker compose run --rm benchmark python -m src.benchmark.runner --provider groq --list-models    # model ids your key can use
+docker compose run --rm benchmark python -m src.benchmark.runner --provider groq --model <id> --only Q01 Q09
+docker compose run --rm benchmark python -m src.benchmark.runner --provider groq --model <id>     # all questions
 ```
 
-**Question set.** `src/benchmark/questions.json` holds 30 to 50 natural language questions (30 proposed so far), each with its answer, a gold SQL query, a gold SPARQL query and a difficulty level (simple, join, aggregation, multi-hop). Its `meta.scoring_notes` states how answers are compared. Freeze this file before running any condition, so it isn't tuned to one approach.
+A run that hits a daily limit stops and prints the `--run` name to resume it with.
+
+Condition C is not built yet. It needs NVIDIA Auto Ontology:
+
+```bash
+git clone https://github.com/NVIDIA/auto-ontology.git vendor/auto-ontology
+docker compose --profile condition-c up -d auto-ontology
+```
+
+**Question set.** `src/benchmark/questions.json` holds 30 to 50 natural language questions (30 now, frozen on 2026-12-10), each with its answer, a gold SQL query, a gold SPARQL query and a difficulty level (simple, join, aggregation, multi-hop). Its `meta.scoring_notes` states how answers are compared. Freeze this file before running any condition, so it isn't tuned to one approach.
 
 **Controls.** Same LLM, temperature 0, same prompt template structure, same questions, same data. Only the grounding changes.
 
-Results are written to `results/` with a timestamped folder per run.
+Results are written to `results/<run>/`: `results.jsonl` (one line per question and condition, with the generated query) and `summary.json`. A query that fails to execute gets two retries with the error message.
 
 ---
 

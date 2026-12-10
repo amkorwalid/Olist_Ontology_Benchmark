@@ -17,15 +17,17 @@ The comparison is on **executed results scored against gold answers**, not on th
 ## Current state
 
 - **Working on the real data:** the Docker stack, the four-step ETL, the ontology (`ontology/olist.ttl`) and a graph explorer app. Fuseki `/olist` holds about 8.2M instance triples (more than half are geolocation points) plus 16 classes, 17 object and 49 datatype properties. Sample SQL and SPARQL answers match.
-- **Questions:** `src/benchmark/questions.json` holds 30 proposed questions (not frozen yet).
-- **Not built:** the benchmark harness (`src/benchmark/` has no code), `ontology/shapes.ttl`, and the `vendor/auto-ontology` clone needed for condition C. `/olist-inf` has not been queried at this data size.
+- **Questions:** `src/benchmark/questions.json` holds 30 questions, frozen on 2026-12-10: do not change them, or tune the prompts or ontology, to suit model results.
+- **Benchmark harness:** works for conditions A and B; no real LLM has been run yet.
+- **Not built:** condition C, `ontology/shapes.ttl`, and the `vendor/auto-ontology` clone needed for condition C. `/olist-inf` has not been queried at this data size.
 - There are no tests or linter. Changes are checked by running the step and comparing the same question in SQL and SPARQL.
 
 ## Benchmark questions
 
 Each entry has `id`, `difficulty`, `topics`, `question`, `answer`, `sql` and `sparql`; `meta.scoring_notes` states the comparison rules. Each answer came from the gold SQL and was returned identically by the gold SPARQL.
 
-- Compare values by position, and round to 2 decimals first: SPARQL returns raw decimals with about 24 places.
+- The runner compares rows in order, ignores column names and column order, and rounds numbers to 2 decimals.
+- A question must ask for every column of its answer, or a correct query is scored wrong.
 - After changing a question or the data mapping, rerun both gold queries: SPARQL raises no error for a misspelled property, it just returns nothing.
 
 ## Commands
@@ -39,14 +41,16 @@ docker compose run --rm etl python -m src.etl.to_rdf       # one step (about 2.5
 docker compose run --rm etl python -m src.etl.load_fuseki  # reload graph + ontology (about 1.5 min)
 docker compose build app && docker compose up -d app       # graph explorer
 docker compose up -d pgadmin                               # Postgres web UI
+docker compose run --rm benchmark python -m src.benchmark.runner --dry-run   # prompt sizes, no key
+docker compose run --rm benchmark python -m src.benchmark.runner --provider groq --model <id> --only Q01
 docker compose exec postgres psql -U olist -d olist
 docker compose down -v                    # full reset, DELETES all volumes
 ```
 
-`Makefile` wraps the common ones. The `benchmark` service and `condition-c` profile in `docker-compose.yml` do not work yet.
+`Makefile` wraps the common ones. The `condition-c` profile in `docker-compose.yml` does not work yet.
 
 - Fuseki: http://localhost:3030 (SPARQL at `/olist/sparql`); app: http://localhost:8501; pgAdmin: http://localhost:5050 (login from `PGADMIN_*` in `.env`).
-- `etl` and `app` are separate images with `src/` baked in: rebuild after editing. `etl` mounts `./data` and `./ontology`, so ontology edits only need `load_fuseki`.
+- `etl` and `app` are separate images with `src/` baked in: rebuild after editing. `etl` mounts `./data` and `./ontology`, so ontology edits only need `load_fuseki`. `benchmark` mounts `./src`, the ontology and the schema, so it needs no rebuild.
 
 ## Architecture
 
@@ -60,6 +64,7 @@ One data flow feeds two stores, so that all benchmark conditions see the same da
 - **`load_fuseki.py`** clears the default graph, then uploads `ontology/*.ttl` (except `shapes.ttl`) and `data/rdf/*.nt`.
 - **Graph shape:** lead → deal → seller ← order item → product, order → items / payments / reviews / customer; customer and seller `locatedIn` a `ZipArea`, which `GeoPoint`s are `inZipArea`. Campaign, Channel and Result from the spec are not mapped (no source data).
 - **`src/app/streamlit_app.py`** is read-only: it walks the neighbourhood of a node over SPARQL. Nodes shared by thousands of things are listed in `HUBS` and not expanded.
+- **`src/benchmark/`:** `llm.py` is one OpenAI-format client for Gemini, Groq, DeepSeek and OpenAI (`{PROVIDER}_API_KEY` in `.env`); `conditions/` holds each condition's grounding, execution and invented-name check; `runner.py` retries on execution errors (3 attempts), scores, and writes `results/<run>/`. Both conditions share one prompt template: change it for both or neither. A gets only the `CREATE TABLE` statements, B the ontology without `#` comments.
 - All services share the `kg-net` network; inside containers the Postgres host is `postgres`.
 
 ## Pitfalls already hit
