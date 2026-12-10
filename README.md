@@ -86,7 +86,7 @@ olist-kg-benchmark/
 │   └── postgres/
 │       └── init/             # SQL run on first start (schemas, tables)
 ├── ontology/
-│   ├── olist-marketing.ttl   # TBox: classes, properties, OWL axioms
+│   ├── olist.ttl             # TBox: classes, properties, OWL axioms
 │   └── shapes.ttl            # SHACL validation shapes
 ├── src/
 │   ├── etl/
