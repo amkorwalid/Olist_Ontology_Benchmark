@@ -1,7 +1,4 @@
-.PHONY: env build up down reset ps logs etl benchmark app psql pgadmin auto-ontology
-
-env:            ## create .env from the template if missing
-	@test -f .env || cp .env.example .env
+.PHONY: build up down reset ps logs etl benchmark app psql pgadmin auto-ontology
 
 build:          ## build all images
 	docker compose build

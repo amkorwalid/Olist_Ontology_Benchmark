@@ -71,7 +71,6 @@ All services share one Docker network (`kg-net`), and reach each other by servic
 ```
 olist-kg-benchmark/
 ├── docker-compose.yml
-├── .env.example
 ├── Makefile
 ├── README.md
 ├── data/
@@ -124,8 +123,7 @@ olist-kg-benchmark/
 git clone https://github.com/<your-username>/olist-kg-benchmark.git
 cd olist-kg-benchmark
 
-# 2. Create your environment file and fill in the secrets
-cp .env.example .env
+# 2. Create a .env file with the variables listed under "Configuration" and fill in the values
 
 # 3. Build the images
 docker compose build
@@ -265,9 +263,11 @@ The `jobs` and `condition-c` profiles keep one-off jobs and the heavier Auto Ont
 
 ## Configuration
 
-Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+Create a `.env` file in the project root with these variables and fill in the values. Never commit `.env`.
 
 ```dotenv
+DATA_DIR=data
+
 # PostgreSQL
 POSTGRES_USER=olist
 POSTGRES_PASSWORD=change-me

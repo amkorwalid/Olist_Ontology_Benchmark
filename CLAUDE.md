@@ -33,7 +33,7 @@ Each entry has `id`, `difficulty`, `topics`, `question`, `answer`, `sql` and `sp
 ## Commands
 
 ```bash
-cp .env.example .env                      # then fill in values; .env is never committed
+# first create .env with the variables in README "Configuration"; it is never committed
 docker compose up -d postgres fuseki
 docker compose build etl                  # services under a profile must be named to build
 docker compose run --rm etl               # all four steps: download → load_postgres → to_rdf → load_fuseki

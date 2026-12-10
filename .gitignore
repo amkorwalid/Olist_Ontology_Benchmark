@@ -1,5 +1,6 @@
 # Secrets / local config
 .env
+.env.example
 
 # Data (not redistributed; see README "Data and licences")
 data/raw/*
