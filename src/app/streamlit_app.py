@@ -13,9 +13,9 @@ ENDPOINT = (f"{os.getenv('FUSEKI_URL', 'http://localhost:3030').rstrip('/')}/"
 ID = "http://example.org/olist/id/"
 PREFIXES = "PREFIX ex: <http://example.org/olist#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> "
 COLORS = {"lead": "#ffe08a", "deal": "#ffc078", "seller": "#ff9b85", "product": "#b5e48c", "orderItem": "#d9ed92",
-          "order": "#90dbf4", "customer": "#a3c4f3", "review": "#cfbaf0"}
+          "order": "#90dbf4", "customer": "#a3c4f3", "review": "#cfbaf0", "payment": "#ffc8dd"}
 # Shared by thousands of things, so they are only expanded when they are the starting node.
-HUBS = {"origin", "landingPage", "businessSegment", "businessType", "category"}
+HUBS = {"origin", "landingPage", "businessSegment", "businessType", "category", "zipArea"}
 
 # A node is written as "kind/key", e.g. "seller/4a3ca931..." (its IRI without the ID prefix).
 
