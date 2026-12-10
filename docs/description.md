@@ -54,6 +54,8 @@ The project runs locally first, with an optional cloud phase later.
 - `Seller`, `Customer`, `Product`, `ProductCategory`, `Order`, `OrderItem`, `Review`.
 - `BusinessSegment` and `BusinessType` – descriptive attributes of the seller.
 - `Result` – a measured outcome such as conversion, revenue or time to close.
+- `Payment` – one payment record of an order (type, instalments, value).
+- `ZipArea` and `GeoPoint` – a zip code prefix, and the coordinate records inside it.
 
 **Key object properties**
 
@@ -67,6 +69,9 @@ The project runs locally first, with an optional cloud phase later.
 - `containsItem` (Order → OrderItem)
 - `hasReview` (Order → Review)
 - `measuredBy` (Campaign → Result)
+- `hasPayment` (Order → Payment)
+- `locatedIn` (Customer or Seller → ZipArea)
+- `inZipArea` (GeoPoint → ZipArea)
 
 **Key data properties:** `firstContactDate`, `wonDate`, `declaredMonthlyRevenue`, `price`, `freightValue`, `reviewScore`, `orderStatus`.
 
