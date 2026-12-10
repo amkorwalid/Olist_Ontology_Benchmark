@@ -1,0 +1,547 @@
+{
+  "meta": {
+    "status": "proposal, not frozen",
+    "data": "Olist Brazilian e-commerce + marketing funnel, as loaded into PostgreSQL (schema olist) and Fuseki /olist",
+    "verification": "each answer was returned identically by the gold SQL and the gold SPARQL query",
+    "scoring_notes": [
+      "compare values by position, not by column name",
+      "compare numbers rounded to 2 decimals",
+      "row order matters where the question asks for a ranking or an order",
+      "revenue and item revenue mean the sum of order item price, without freight"
+    ],
+    "counts": {
+      "simple": 8,
+      "join": 7,
+      "aggregation": 8,
+      "multi-hop": 7
+    }
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "difficulty": "simple",
+      "topics": [
+        "funnel"
+      ],
+      "question": "How many marketing qualified leads came from paid search?",
+      "answer": [
+        {
+          "leads": 1586
+        }
+      ],
+      "sql": "select count(*) as leads from marketing_qualified_leads where origin = 'paid_search'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?lead) AS ?leads) WHERE { ?lead a ex:Lead ; ex:hasOrigin/rdfs:label \"paid_search\" }"
+    },
+    {
+      "id": "Q02",
+      "difficulty": "simple",
+      "topics": [
+        "funnel"
+      ],
+      "question": "How many closed deals are there?",
+      "answer": [
+        {
+          "deals": 842
+        }
+      ],
+      "sql": "select count(*) as deals from closed_deals",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?d) AS ?deals) WHERE { ?d a ex:Deal }"
+    },
+    {
+      "id": "Q03",
+      "difficulty": "simple",
+      "topics": [
+        "sales"
+      ],
+      "question": "How many orders have the status 'delivered'?",
+      "answer": [
+        {
+          "orders": 96478
+        }
+      ],
+      "sql": "select count(*) as orders from orders where order_status = 'delivered'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?o) AS ?orders) WHERE { ?o a ex:Order ; ex:orderStatus \"delivered\" }"
+    },
+    {
+      "id": "Q04",
+      "difficulty": "simple",
+      "topics": [
+        "payments"
+      ],
+      "question": "How many payment records used boleto?",
+      "answer": [
+        {
+          "payments": 19784
+        }
+      ],
+      "sql": "select count(*) as payments from order_payments where payment_type = 'boleto'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?p) AS ?payments) WHERE { ?p ex:paymentType \"boleto\" }"
+    },
+    {
+      "id": "Q05",
+      "difficulty": "simple",
+      "topics": [
+        "sales"
+      ],
+      "question": "How many sellers are located in the state of São Paulo (SP)?",
+      "answer": [
+        {
+          "sellers": 1849
+        }
+      ],
+      "sql": "select count(*) as sellers from sellers where seller_state = 'SP'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?s) AS ?sellers) WHERE { ?s a ex:Seller ; ex:sellerState \"SP\" }"
+    },
+    {
+      "id": "Q06",
+      "difficulty": "simple",
+      "topics": [
+        "reviews"
+      ],
+      "question": "How many reviews gave a score of 1?",
+      "answer": [
+        {
+          "reviews": 11424
+        }
+      ],
+      "sql": "select count(*) as reviews from order_reviews where review_score = 1",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?r) AS ?reviews) WHERE { ?r ex:reviewScore 1 }"
+    },
+    {
+      "id": "Q07",
+      "difficulty": "simple",
+      "topics": [
+        "payments"
+      ],
+      "question": "What is the total value of all payments?",
+      "answer": [
+        {
+          "total_paid": 16008872.12
+        }
+      ],
+      "sql": "select sum(payment_value) as total_paid from order_payments",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (SUM(?v) AS ?total_paid) WHERE { ?p ex:paymentValue ?v }"
+    },
+    {
+      "id": "Q08",
+      "difficulty": "simple",
+      "topics": [
+        "sales"
+      ],
+      "question": "What is the highest price of a single order item?",
+      "answer": [
+        {
+          "max_price": 6735
+        }
+      ],
+      "sql": "select max(price) as max_price from order_items",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (MAX(?price) AS ?max_price) WHERE { ?i ex:price ?price }"
+    },
+    {
+      "id": "Q09",
+      "difficulty": "join",
+      "topics": [
+        "funnel"
+      ],
+      "question": "Which lead origin produced the most closed deals, and how many?",
+      "answer": [
+        {
+          "origin": "organic_search",
+          "deals": 271
+        }
+      ],
+      "sql": "select l.origin, count(*) as deals from marketing_qualified_leads l join closed_deals d using (mql_id) where l.origin is not null group by l.origin order by deals desc limit 1",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?origin (COUNT(?d) AS ?deals) WHERE { ?lead ex:hasOrigin/rdfs:label ?origin ; ex:convertedTo ?d } GROUP BY ?origin ORDER BY DESC(?deals) LIMIT 1"
+    },
+    {
+      "id": "Q10",
+      "difficulty": "join",
+      "topics": [
+        "funnel"
+      ],
+      "question": "What are the three most common business types among closed deals, with their deal counts?",
+      "answer": [
+        {
+          "business_type": "reseller",
+          "deals": 587
+        },
+        {
+          "business_type": "manufacturer",
+          "deals": 242
+        },
+        {
+          "business_type": "other",
+          "deals": 3
+        }
+      ],
+      "sql": "select business_type, count(*) as deals from closed_deals where business_type is not null group by business_type order by deals desc limit 3",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?business_type (COUNT(?d) AS ?deals) WHERE { ?d ex:hasBusinessType/rdfs:label ?business_type } GROUP BY ?business_type ORDER BY DESC(?deals) LIMIT 3"
+    },
+    {
+      "id": "Q11",
+      "difficulty": "join",
+      "topics": [
+        "funnel",
+        "sales"
+      ],
+      "question": "How many closed deals led to a seller who has sold at least one order item?",
+      "answer": [
+        {
+          "deals": 380
+        }
+      ],
+      "sql": "select count(*) as deals from closed_deals d where exists (select 1 from order_items i where i.seller_id = d.seller_id)",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?d) AS ?deals) WHERE { ?d ex:producesSeller ?s FILTER EXISTS { ?i ex:soldBy ?s } }"
+    },
+    {
+      "id": "Q12",
+      "difficulty": "join",
+      "topics": [
+        "sales"
+      ],
+      "question": "Which three product categories (English names) sold the most order items?",
+      "answer": [
+        {
+          "category": "bed_bath_table",
+          "items": 11115
+        },
+        {
+          "category": "health_beauty",
+          "items": 9670
+        },
+        {
+          "category": "sports_leisure",
+          "items": 8641
+        }
+      ],
+      "sql": "select t.product_category_name_english as category, count(*) as items from order_items i join products p using (product_id) join product_category_name_translation t using (product_category_name) group by 1 order by items desc limit 3",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?category (COUNT(?i) AS ?items) WHERE { ?i ex:ofProduct/ex:belongsToCategory/ex:englishName ?category } GROUP BY ?category ORDER BY DESC(?items) LIMIT 3"
+    },
+    {
+      "id": "Q13",
+      "difficulty": "join",
+      "topics": [
+        "sales"
+      ],
+      "question": "How many order items were sold by sellers in Minas Gerais (MG) to customers in São Paulo state (SP)?",
+      "answer": [
+        {
+          "items": 2964
+        }
+      ],
+      "sql": "select count(*) as items from order_items i join sellers s using (seller_id) join orders o using (order_id) join customers c using (customer_id) where s.seller_state = 'MG' and c.customer_state = 'SP'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?i) AS ?items) WHERE { ?o ex:containsItem ?i ; ex:placedBy/ex:customerState \"SP\" . ?i ex:soldBy/ex:sellerState \"MG\" }"
+    },
+    {
+      "id": "Q14",
+      "difficulty": "join",
+      "topics": [
+        "payments",
+        "sales"
+      ],
+      "question": "Among orders containing at least one item in the 'computers_accessories' category, how many distinct orders used each payment type? Order by number of orders, highest first.",
+      "answer": [
+        {
+          "payment_type": "credit_card",
+          "orders": 4737
+        },
+        {
+          "payment_type": "boleto",
+          "orders": 1723
+        },
+        {
+          "payment_type": "voucher",
+          "orders": 228
+        },
+        {
+          "payment_type": "debit_card",
+          "orders": 138
+        }
+      ],
+      "sql": "select p.payment_type, count(distinct p.order_id) as orders from order_payments p where p.order_id in (select i.order_id from order_items i join products pr using (product_id) join product_category_name_translation t using (product_category_name) where t.product_category_name_english = 'computers_accessories') group by p.payment_type order by orders desc",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?payment_type (COUNT(DISTINCT ?o) AS ?orders) WHERE { ?o ex:containsItem ?i ; ex:hasPayment ?p . ?i ex:ofProduct/ex:belongsToCategory/ex:englishName \"computers_accessories\" . ?p ex:paymentType ?payment_type } GROUP BY ?payment_type ORDER BY DESC(?orders)"
+    },
+    {
+      "id": "Q15",
+      "difficulty": "join",
+      "topics": [
+        "reviews",
+        "sales"
+      ],
+      "question": "How many reviews with a score of 5 belong to orders that were delivered to the customer after the estimated delivery timestamp?",
+      "answer": [
+        {
+          "reviews": 1711
+        }
+      ],
+      "sql": "select count(*) as reviews from order_reviews r join orders o using (order_id) where r.review_score = 5 and o.order_delivered_customer_date > o.order_estimated_delivery_date",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(?r) AS ?reviews) WHERE { ?o ex:hasReview ?r ; ex:orderDeliveredCustomerDate ?d ; ex:orderEstimatedDeliveryDate ?e . ?r ex:reviewScore 5 FILTER(?d > ?e) }"
+    },
+    {
+      "id": "Q16",
+      "difficulty": "aggregation",
+      "topics": [
+        "funnel"
+      ],
+      "question": "What percentage of leads converted into a closed deal for each of these origins: email, organic_search, paid_search, social? Order by origin name.",
+      "answer": [
+        {
+          "origin": "email",
+          "conversion_pct": 3.04
+        },
+        {
+          "origin": "organic_search",
+          "conversion_pct": 11.8
+        },
+        {
+          "origin": "paid_search",
+          "conversion_pct": 12.3
+        },
+        {
+          "origin": "social",
+          "conversion_pct": 5.56
+        }
+      ],
+      "sql": "select l.origin, 100.0 * count(d.mql_id) / count(*) as conversion_pct from marketing_qualified_leads l left join closed_deals d using (mql_id) where l.origin in ('email','organic_search','paid_search','social') group by l.origin order by l.origin",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?origin (100.0 * COUNT(?d) / COUNT(?lead) AS ?conversion_pct) WHERE { ?lead ex:hasOrigin/rdfs:label ?origin FILTER(?origin IN (\"email\",\"organic_search\",\"paid_search\",\"social\")) OPTIONAL { ?lead ex:convertedTo ?d } } GROUP BY ?origin ORDER BY ?origin"
+    },
+    {
+      "id": "Q17",
+      "difficulty": "aggregation",
+      "topics": [
+        "funnel"
+      ],
+      "question": "On average, how many calendar days passed between a lead's first contact date and the date its deal was won? Include every closed deal.",
+      "answer": [
+        {
+          "avg_days": 48.44
+        }
+      ],
+      "sql": "select avg(d.won_date::date - l.first_contact_date) as avg_days from marketing_qualified_leads l join closed_deals d using (mql_id)",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (AVG(?days) AS ?avg_days) WHERE { ?lead ex:firstContactDate ?first ; ex:convertedTo/ex:wonDate ?won . BIND(xsd:dateTime(CONCAT(SUBSTR(STR(?won),1,10),\"T00:00:00\")) AS ?wonDay) BIND(xsd:dateTime(CONCAT(STR(?first),\"T00:00:00\")) AS ?firstDay) BIND(IF(?wonDay < ?firstDay, -1, 1) * ABS(fn:days-from-duration(?wonDay - ?firstDay)) AS ?days) }"
+    },
+    {
+      "id": "Q18",
+      "difficulty": "aggregation",
+      "topics": [
+        "funnel"
+      ],
+      "question": "Among business segments with at least 30 closed deals, which three have the shortest average number of calendar days from first contact to won date?",
+      "answer": [
+        {
+          "segment": "pet",
+          "avg_days": 29.13
+        },
+        {
+          "segment": "health_beauty",
+          "avg_days": 35.05
+        },
+        {
+          "segment": "home_decor",
+          "avg_days": 50.09
+        }
+      ],
+      "sql": "select d.business_segment as segment, avg(d.won_date::date - l.first_contact_date) as avg_days from marketing_qualified_leads l join closed_deals d using (mql_id) where d.business_segment is not null group by 1 having count(*) >= 30 order by avg_days limit 3",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?segment (AVG(?days) AS ?avg_days) WHERE { ?lead ex:firstContactDate ?first ; ex:convertedTo ?d . ?d ex:wonDate ?won ; ex:hasBusinessSegment/rdfs:label ?segment . BIND(xsd:dateTime(CONCAT(SUBSTR(STR(?won),1,10),\"T00:00:00\")) AS ?wonDay) BIND(xsd:dateTime(CONCAT(STR(?first),\"T00:00:00\")) AS ?firstDay) BIND(IF(?wonDay < ?firstDay, -1, 1) * ABS(fn:days-from-duration(?wonDay - ?firstDay)) AS ?days) } GROUP BY ?segment HAVING (COUNT(?d) >= 30) ORDER BY ?avg_days LIMIT 3"
+    },
+    {
+      "id": "Q19",
+      "difficulty": "aggregation",
+      "topics": [
+        "reviews",
+        "sales"
+      ],
+      "question": "What is the average review score for delivered orders that reached the customer after the estimated delivery timestamp?",
+      "answer": [
+        {
+          "avg_score": 2.57
+        }
+      ],
+      "sql": "select avg(r.review_score) as avg_score from order_reviews r join orders o using (order_id) where o.order_status = 'delivered' and o.order_delivered_customer_date > o.order_estimated_delivery_date",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (AVG(?s) AS ?avg_score) WHERE { ?o ex:orderStatus \"delivered\" ; ex:orderDeliveredCustomerDate ?d ; ex:orderEstimatedDeliveryDate ?e ; ex:hasReview/ex:reviewScore ?s FILTER(?d > ?e) }"
+    },
+    {
+      "id": "Q20",
+      "difficulty": "aggregation",
+      "topics": [
+        "sales"
+      ],
+      "question": "Which month of 2018 (by purchase date) had the highest total item price from delivered orders, and what was that total?",
+      "answer": [
+        {
+          "month": 5,
+          "revenue": 977544.69
+        }
+      ],
+      "sql": "select extract(month from o.order_purchase_timestamp)::int as month, sum(i.price) as revenue from orders o join order_items i using (order_id) where o.order_status = 'delivered' and o.order_purchase_timestamp >= '2018-01-01' and o.order_purchase_timestamp < '2019-01-01' group by 1 order by revenue desc limit 1",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?month (SUM(?price) AS ?revenue) WHERE { ?o ex:orderStatus \"delivered\" ; ex:orderPurchaseTimestamp ?t ; ex:containsItem/ex:price ?price FILTER(YEAR(?t) = 2018) BIND(MONTH(?t) AS ?month) } GROUP BY ?month ORDER BY DESC(?revenue) LIMIT 1"
+    },
+    {
+      "id": "Q21",
+      "difficulty": "aggregation",
+      "topics": [
+        "payments"
+      ],
+      "question": "What is the average number of installments for credit card payments?",
+      "answer": [
+        {
+          "avg_installments": 3.51
+        }
+      ],
+      "sql": "select avg(payment_installments) as avg_installments from order_payments where payment_type = 'credit_card'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (AVG(?n) AS ?avg_installments) WHERE { ?p ex:paymentType \"credit_card\" ; ex:paymentInstallments ?n }"
+    },
+    {
+      "id": "Q22",
+      "difficulty": "aggregation",
+      "topics": [
+        "sales"
+      ],
+      "question": "What is the average freight value per order item for customers in the state of Amazonas (AM)?",
+      "answer": [
+        {
+          "avg_freight": 33.21
+        }
+      ],
+      "sql": "select avg(i.freight_value) as avg_freight from order_items i join orders o using (order_id) join customers c using (customer_id) where c.customer_state = 'AM'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (AVG(?f) AS ?avg_freight) WHERE { ?o ex:placedBy/ex:customerState \"AM\" ; ex:containsItem/ex:freightValue ?f }"
+    },
+    {
+      "id": "Q23",
+      "difficulty": "aggregation",
+      "topics": [
+        "sales"
+      ],
+      "question": "How many people (unique customer IDs) placed more than one order?",
+      "answer": [
+        {
+          "customers": 2997
+        }
+      ],
+      "sql": "select count(*) as customers from (select c.customer_unique_id from customers c join orders o using (customer_id) group by 1 having count(*) > 1) x",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(*) AS ?customers) WHERE { SELECT ?u WHERE { ?o ex:placedBy/ex:customerUniqueId ?u } GROUP BY ?u HAVING (COUNT(?o) > 1) }"
+    },
+    {
+      "id": "Q24",
+      "difficulty": "multi-hop",
+      "topics": [
+        "funnel",
+        "sales"
+      ],
+      "question": "What is the total item price of everything sold by sellers acquired through social media (lead origin 'social')?",
+      "answer": [
+        {
+          "revenue": 43477.99
+        }
+      ],
+      "sql": "select sum(i.price) as revenue from marketing_qualified_leads l join closed_deals d using (mql_id) join order_items i using (seller_id) where l.origin = 'social'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (SUM(?price) AS ?revenue) WHERE { ?lead ex:hasOrigin/rdfs:label \"social\" ; ex:convertedTo/ex:producesSeller ?seller . ?i ex:soldBy ?seller ; ex:price ?price }"
+    },
+    {
+      "id": "Q25",
+      "difficulty": "multi-hop",
+      "topics": [
+        "funnel",
+        "sales"
+      ],
+      "question": "Which lead origin generated the most item revenue (sum of item price) through the sellers it produced? Treat 'unknown' as an origin like any other.",
+      "answer": [
+        {
+          "origin": "unknown",
+          "revenue": 213742.7
+        }
+      ],
+      "sql": "select l.origin, sum(i.price) as revenue from marketing_qualified_leads l join closed_deals d using (mql_id) join order_items i using (seller_id) where l.origin is not null group by 1 order by revenue desc limit 1",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?origin (SUM(?price) AS ?revenue) WHERE { ?lead ex:hasOrigin/rdfs:label ?origin ; ex:convertedTo/ex:producesSeller ?seller . ?i ex:soldBy ?seller ; ex:price ?price } GROUP BY ?origin ORDER BY DESC(?revenue) LIMIT 1"
+    },
+    {
+      "id": "Q26",
+      "difficulty": "multi-hop",
+      "topics": [
+        "funnel",
+        "sales"
+      ],
+      "question": "Which three business segments have sellers with the highest total item revenue?",
+      "answer": [
+        {
+          "segment": "watches",
+          "revenue": 117278.87
+        },
+        {
+          "segment": "health_beauty",
+          "revenue": 90835.82
+        },
+        {
+          "segment": "household_utilities",
+          "revenue": 51568.76
+        }
+      ],
+      "sql": "select d.business_segment as segment, sum(i.price) as revenue from closed_deals d join order_items i using (seller_id) where d.business_segment is not null group by 1 order by revenue desc limit 3",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT ?segment (SUM(?price) AS ?revenue) WHERE { ?d ex:hasBusinessSegment/rdfs:label ?segment ; ex:producesSeller ?s . ?i ex:soldBy ?s ; ex:price ?price } GROUP BY ?segment ORDER BY DESC(?revenue) LIMIT 3"
+    },
+    {
+      "id": "Q27",
+      "difficulty": "multi-hop",
+      "topics": [
+        "funnel",
+        "sales"
+      ],
+      "question": "How many unique customers (people) bought from sellers acquired through paid search?",
+      "answer": [
+        {
+          "customers": 1234
+        }
+      ],
+      "sql": "select count(distinct c.customer_unique_id) as customers from marketing_qualified_leads l join closed_deals d using (mql_id) join order_items i using (seller_id) join orders o using (order_id) join customers c using (customer_id) where l.origin = 'paid_search'",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(DISTINCT ?u) AS ?customers) WHERE { ?lead ex:hasOrigin/rdfs:label \"paid_search\" ; ex:convertedTo/ex:producesSeller ?s . ?i ex:soldBy ?s . ?o ex:containsItem ?i ; ex:placedBy/ex:customerUniqueId ?u }"
+    },
+    {
+      "id": "Q28",
+      "difficulty": "multi-hop",
+      "topics": [
+        "funnel",
+        "payments"
+      ],
+      "question": "What is the total payment value of orders containing at least one item sold by a seller whose business type is 'manufacturer'? Count each payment once.",
+      "answer": [
+        {
+          "total_paid": 97914.78
+        }
+      ],
+      "sql": "select sum(p.payment_value) as total_paid from order_payments p where p.order_id in (select i.order_id from closed_deals d join order_items i using (seller_id) where d.business_type = 'manufacturer')",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (SUM(?v) AS ?total_paid) WHERE { { SELECT DISTINCT ?o WHERE { ?d ex:hasBusinessType/rdfs:label \"manufacturer\" ; ex:producesSeller ?s . ?i ex:soldBy ?s . ?o ex:containsItem ?i } } ?o ex:hasPayment/ex:paymentValue ?v }"
+    },
+    {
+      "id": "Q29",
+      "difficulty": "multi-hop",
+      "topics": [
+        "funnel",
+        "reviews"
+      ],
+      "question": "What is the average score of reviews on orders that include an item from a seller acquired through organic search? Count each review once.",
+      "answer": [
+        {
+          "avg_score": 4.36
+        }
+      ],
+      "sql": "select avg(review_score) as avg_score from order_reviews where order_id in (select i.order_id from marketing_qualified_leads l join closed_deals d using (mql_id) join order_items i using (seller_id) where l.origin = 'organic_search')",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (AVG(?score) AS ?avg_score) WHERE { { SELECT DISTINCT ?o WHERE { ?lead ex:hasOrigin/rdfs:label \"organic_search\" ; ex:convertedTo/ex:producesSeller ?s . ?i ex:soldBy ?s . ?o ex:containsItem ?i } } ?o ex:hasReview/ex:reviewScore ?score }"
+    },
+    {
+      "id": "Q30",
+      "difficulty": "multi-hop",
+      "topics": [
+        "funnel",
+        "geolocation"
+      ],
+      "question": "How many geolocation records fall in the zip code areas of sellers acquired through the funnel? Count each record once.",
+      "answer": [
+        {
+          "records": 33186
+        }
+      ],
+      "sql": "select count(*) as records from geolocation where geolocation_zip_code_prefix in (select s.seller_zip_code_prefix from closed_deals d join sellers s using (seller_id))",
+      "sparql": "PREFIX ex: <http://example.org/olist#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX fn: <http://www.w3.org/2005/xpath-functions#>\nSELECT (COUNT(DISTINCT ?g) AS ?records) WHERE { ?d ex:producesSeller/ex:locatedIn ?z . ?g ex:inZipArea ?z }"
+    }
+  ]
+}
