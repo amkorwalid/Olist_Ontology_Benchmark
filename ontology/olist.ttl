@@ -26,18 +26,18 @@ ex:Deal a owl:Class ;
 
 ex:LeadOrigin a owl:Class ;
     rdfs:label "Lead origin" ;
-    rdfs:comment "Marketing channel the lead came from (organic search, paid search, social, ...)." .
+    rdfs:comment "Marketing channel the lead came from (organic search, paid search, social, ...). The origin's name is its rdfs:label." .
 
 ex:LandingPage a owl:Class ;
     rdfs:label "Landing page" .
 
 ex:BusinessSegment a owl:Class ;
     rdfs:label "Business segment" ;
-    rdfs:comment "Seller's declared segment, e.g. home decor, health beauty." .
+    rdfs:comment "Seller's declared segment, e.g. home decor, health beauty. The segment's name is its rdfs:label." .
 
 ex:BusinessType a owl:Class ;
     rdfs:label "Business type" ;
-    rdfs:comment "Reseller, manufacturer or other." .
+    rdfs:comment "Reseller, manufacturer or other. The type's name is its rdfs:label." .
 
 # ---------- Commerce ----------
 
