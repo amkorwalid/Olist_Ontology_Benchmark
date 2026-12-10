@@ -95,7 +95,7 @@ olist-kg-benchmark/
 │   │   ├── to_rdf.py         # CSV → RDF instances (ABox)
 │   │   └── load_fuseki.py    # upload TBox + ABox to Fuseki
 │   ├── benchmark/
-│   │   ├── questions.yaml    # NL questions + gold queries
+│   │   ├── questions.json    # NL questions, gold queries and answers
 │   │   ├── conditions/       # prompt builders for A, B, C
 │   │   ├── runner.py         # calls the LLM, executes queries
 │   │   └── scoring.py        # metrics
@@ -233,7 +233,7 @@ services:
     env_file: .env
     volumes:
       - ./results:/app/results
-      - ./src/benchmark/questions.yaml:/app/src/benchmark/questions.yaml:ro
+      - ./src/benchmark/questions.json:/app/src/benchmark/questions.json:ro
     depends_on:
       postgres: { condition: service_healthy }
       fuseki: { condition: service_started }
@@ -338,7 +338,7 @@ docker compose run --rm benchmark
 docker compose run --rm benchmark python -m src.benchmark.runner --conditions B
 ```
 
-**Question set.** `src/benchmark/questions.yaml` holds 30 to 50 natural language questions, each with a verified gold query and difficulty level (simple, join, aggregation, multi-hop). Freeze this file before running any condition, so it isn't tuned to one approach.
+**Question set.** `src/benchmark/questions.json` holds 30 to 50 natural language questions (30 proposed so far), each with its answer, a gold SQL query, a gold SPARQL query and a difficulty level (simple, join, aggregation, multi-hop). Its `meta.scoring_notes` states how answers are compared. Freeze this file before running any condition, so it isn't tuned to one approach.
 
 **Controls.** Same LLM, temperature 0, same prompt template structure, same questions, same data. Only the grounding changes.
 

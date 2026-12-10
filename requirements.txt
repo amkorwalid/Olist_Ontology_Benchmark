@@ -13,7 +13,6 @@ SPARQLWrapper>=2.0
 pyshacl>=0.26
 
 # Benchmark
-PyYAML>=6.0
 matplotlib>=3.8
 
 # Demo app

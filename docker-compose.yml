@@ -68,7 +68,7 @@ services:
     env_file: .env
     volumes:
       - ./results:/app/results
-      - ./src/benchmark/questions.yaml:/app/src/benchmark/questions.yaml:ro
+      - ./src/benchmark/questions.json:/app/src/benchmark/questions.json:ro
     depends_on:
       postgres: { condition: service_healthy }
       fuseki: { condition: service_healthy }

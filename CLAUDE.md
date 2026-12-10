@@ -26,7 +26,6 @@ The comparison is on **executed results scored against gold answers**, not on th
 Each entry has `id`, `difficulty`, `topics`, `question`, `answer`, `sql` and `sparql`; `meta.scoring_notes` states the comparison rules. Each answer came from the gold SQL and was returned identically by the gold SPARQL.
 
 - Compare values by position, and round to 2 decimals first: SPARQL returns raw decimals with about 24 places.
-- `README.md` and `docker-compose.yml` (a volume mount on the `benchmark` service) still say `questions.yaml`. Align them with the JSON file when building the harness.
 - After changing a question or the data mapping, rerun both gold queries: SPARQL raises no error for a misspelled property, it just returns nothing.
 
 ## Commands
