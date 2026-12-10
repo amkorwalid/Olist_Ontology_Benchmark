@@ -13,51 +13,65 @@ PROVIDERS = {
     "deepseek": "https://api.deepseek.com",
     "openai": "https://api.openai.com/v1",
 }
+# These reject any temperature but their default (1), so LLM_TEMPERATURE is not sent to them.
+DEFAULT_TEMPERATURE_ONLY = {"gpt-6-luna"}
 
 
-class OutOfQuota(RuntimeError):
+class ProviderError(RuntimeError):
+    """This provider or model cannot be used; the other models can still run."""
+
+
+class OutOfQuota(ProviderError):
     """The provider keeps refusing requests; resume the run later."""
 
 
 class LLM:
     def __init__(self, provider, model):
         if provider not in PROVIDERS:
-            raise SystemExit(f"unknown provider {provider!r}: choose one of {', '.join(PROVIDERS)}")
+            raise ProviderError(f"unknown provider {provider!r}: choose one of {', '.join(PROVIDERS)}")
         key = os.getenv(f"{provider.upper()}_API_KEY")
         if not key:
-            raise SystemExit(f"set {provider.upper()}_API_KEY in .env")
+            raise ProviderError(f"set {provider.upper()}_API_KEY in .env")
         self.url, self.model = PROVIDERS[provider], model
         self.headers = {"Authorization": f"Bearer {key}"}
-        self.temperature = float(os.getenv("LLM_TEMPERATURE") or 0)
+        self.temperature = None if model in DEFAULT_TEMPERATURE_ONLY else float(os.getenv("LLM_TEMPERATURE") or 0)
 
     def models(self):
         response = requests.get(f"{self.url}/models", headers=self.headers, timeout=60)
         if not response.ok:
-            raise SystemExit(f"{response.status_code} {response.text[:300]}")
+            raise ProviderError(f"HTTP {response.status_code} {response.text[:300]}")
         return sorted(m["id"] for m in response.json()["data"])
 
     def ask(self, messages):
-        """Return (text, input tokens, output tokens, seconds), waiting out rate limits."""
-        body = {"model": self.model, "messages": messages, "temperature": self.temperature}
+        """Return (text, input tokens, output tokens, seconds), waiting out rate limits and outages."""
+        body = {"model": self.model, "messages": messages}
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
         for attempt in range(6):
             started = time.time()
-            response = requests.post(f"{self.url}/chat/completions", headers=self.headers, json=body, timeout=300)
-            if response.status_code == 429 or response.status_code >= 500:
-                try:
-                    wait = float(response.headers["retry-after"])
-                except (KeyError, ValueError):
-                    wait = 5 * 2 ** attempt
-                if wait > 120:
+            wait = 5 * 2 ** attempt
+            try:
+                response = requests.post(f"{self.url}/chat/completions", headers=self.headers, json=body, timeout=300)
+            except requests.RequestException as error:
+                problem = str(error)[:300]
+            else:
+                problem = f"HTTP {response.status_code} {response.text[:300]}"
+                if response.status_code == 429 or response.status_code >= 500:
+                    try:
+                        wait = float(response.headers["retry-after"])
+                    except (KeyError, ValueError):
+                        pass
+                elif not response.ok:
+                    raise ProviderError(problem)
+                else:
                     break
-                log.info("HTTP %s, waiting %.0fs", response.status_code, wait)
-                time.sleep(wait)
-                continue
-            if not response.ok:
-                raise SystemExit(f"{response.status_code} {response.text[:500]}")
-            data = response.json()
-            usage = data.get("usage") or {}
-            tokens_in = usage.get("prompt_tokens", 0)
-            # total - prompt also counts the hidden "thinking" tokens that some providers bill as output
-            tokens_out = usage.get("total_tokens", 0) - tokens_in
-            return data["choices"][0]["message"].get("content") or "", tokens_in, tokens_out, time.time() - started
-        raise OutOfQuota(f"HTTP {response.status_code} {response.text[:300]}")
+            if wait > 120 or attempt == 5:
+                raise OutOfQuota(problem)
+            log.info("%s: waiting %.0fs", problem[:80], wait)
+            time.sleep(wait)
+        data = response.json()
+        usage = data.get("usage") or {}
+        tokens_in = usage.get("prompt_tokens", 0)
+        # total - prompt also counts the hidden "thinking" tokens that some providers bill as output
+        tokens_out = usage.get("total_tokens", 0) - tokens_in
+        return data["choices"][0]["message"].get("content") or "", tokens_in, tokens_out, time.time() - started

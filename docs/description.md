@@ -109,7 +109,7 @@ Gold answers are computed once with hand-written, verified queries and stored wi
 | B. Hand-built ontology | RDF/OWL ontology | SPARQL |
 | C. NVIDIA Auto Ontology | Generated semantic layer | SQL |
 
-**Controls:** same LLM, temperature 0, same prompt template structure, same question set, same underlying data.
+**Controls:** same LLM, temperature 0, same prompt template structure, same question set, same underlying data. Models that accept only their default temperature (`gpt-6-luna`) run at it, and the results say so.
 
 **Execution:** each generated query runs on its engine (PostgreSQL or Fuseki), and the result is compared with the gold answer.
 

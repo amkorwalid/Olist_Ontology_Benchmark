@@ -12,13 +12,13 @@ A marketing-campaign knowledge graph over two Olist Kaggle datasets (Brazilian E
 | B | Hand-built RDF/OWL ontology | SPARQL | Fuseki |
 | C | NVIDIA Auto Ontology semantic layer | SQL | postgres |
 
-The comparison is on **executed results scored against gold answers**, not on the ontology artefacts. Controls: same LLM, temperature 0, same prompt-template structure, same question set, same data. Only the grounding varies.
+The comparison is on **executed results scored against gold answers**, not on the ontology artefacts. Controls: same LLM, temperature 0, same prompt-template structure, same question set, same data. Only the grounding varies. Exception: `gpt-6-luna` rejects temperature 0, so it runs at its default (`DEFAULT_TEMPERATURE_ONLY` in `llm.py`).
 
 ## Current state
 
 - **Working on the real data:** the Docker stack, the four-step ETL, the ontology (`ontology/olist.ttl`) and a graph explorer app. Fuseki `/olist` holds about 8.2M instance triples (more than half are geolocation points) plus 16 classes, 17 object and 49 datatype properties. Sample SQL and SPARQL answers match.
 - **Questions:** `src/benchmark/questions.json` holds 30 questions, frozen on 2026-12-10: do not change them, or tune the prompts or ontology, to suit model results.
-- **Benchmark harness:** works for conditions A and B; no real LLM has been run yet.
+- **Benchmark harness:** works for conditions A and B. The models to compare are in `src/benchmark/models.json`; no full run has been done yet.
 - **Not built:** condition C, `ontology/shapes.ttl`, and the `vendor/auto-ontology` clone needed for condition C. `/olist-inf` has not been queried at this data size.
 - There are no tests or linter. Changes are checked by running the step and comparing the same question in SQL and SPARQL.
 
@@ -42,7 +42,7 @@ docker compose run --rm etl python -m src.etl.load_fuseki  # reload graph + onto
 docker compose build app && docker compose up -d app       # graph explorer
 docker compose up -d pgadmin                               # Postgres web UI
 docker compose run --rm benchmark python -m src.benchmark.runner --dry-run   # prompt sizes, no key
-docker compose run --rm benchmark python -m src.benchmark.runner --provider groq --model <id> --only Q01
+docker compose run --rm benchmark python -m src.benchmark.runner --only Q01      # every listed model, one question
 docker compose exec postgres psql -U olist -d olist
 docker compose down -v                    # full reset, DELETES all volumes
 ```
@@ -64,7 +64,7 @@ One data flow feeds two stores, so that all benchmark conditions see the same da
 - **`load_fuseki.py`** clears the default graph, then uploads `ontology/*.ttl` (except `shapes.ttl`) and `data/rdf/*.nt`.
 - **Graph shape:** lead → deal → seller ← order item → product, order → items / payments / reviews / customer; customer and seller `locatedIn` a `ZipArea`, which `GeoPoint`s are `inZipArea`. Campaign, Channel and Result from the spec are not mapped (no source data).
 - **`src/app/streamlit_app.py`** is read-only: it walks the neighbourhood of a node over SPARQL. Nodes shared by thousands of things are listed in `HUBS` and not expanded.
-- **`src/benchmark/`:** `llm.py` is one OpenAI-format client for Gemini, Groq, DeepSeek and OpenAI (`{PROVIDER}_API_KEY` in `.env`); `conditions/` holds each condition's grounding, execution and invented-name check; `runner.py` retries on execution errors (3 attempts), scores, and writes `results/<run>/`. Both conditions share one prompt template: change it for both or neither. A gets only the `CREATE TABLE` statements, B the ontology without `#` comments.
+- **`src/benchmark/`:** `llm.py` is one OpenAI-format client for Gemini, Groq, DeepSeek and OpenAI (`{PROVIDER}_API_KEY` in `.env`); `conditions/` holds each condition's grounding, execution and invented-name check; `runner.py` retries on execution errors (3 attempts), scores, and writes `results/<run>/<model>/` plus a combined `summary.json`. A model that fails or runs out of quota is skipped, not fatal. Both conditions share one prompt template: change it for both or neither. A gets only the `CREATE TABLE` statements, B the ontology without `#` comments.
 - All services share the `kg-net` network; inside containers the Postgres host is `postgres`.
 
 ## Pitfalls already hit

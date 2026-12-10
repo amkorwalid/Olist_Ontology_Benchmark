@@ -1,9 +1,11 @@
 """Ask an LLM every question under each condition, run its query and score the result.
 
-    python -m src.benchmark.runner --provider groq --list-models
+    python -m src.benchmark.runner                     # every model in models.json
+    python -m src.benchmark.runner --provider groq     # only that provider's models
     python -m src.benchmark.runner --provider groq --model <id> [--conditions A B] [--only Q01 Q02]
+    python -m src.benchmark.runner --provider groq --list-models
 
-Results go to results/<run>/. Repeat the command with `--run <run>` to resume an interrupted run.
+Results go to results/<run>/<model>/. Repeat the command with `--run <run>` to resume an interrupted run.
 """
 import argparse
 import json
@@ -16,9 +18,10 @@ from decimal import Decimal
 from pathlib import Path
 
 from .conditions import CONDITIONS
-from .llm import LLM, OutOfQuota
+from .llm import LLM, ProviderError
 
 QUESTIONS = Path(__file__).with_name("questions.json")
+MODELS = Path(__file__).with_name("models.json")
 MAX_ATTEMPTS = 3  # the first query plus two retries after an execution error
 
 SYSTEM = """You translate a business question into one {language} query over the data described below.
@@ -97,67 +100,99 @@ def summarise(records):
     return summary
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--provider", default=os.getenv("LLM_PROVIDER"))
-    parser.add_argument("--model", default=os.getenv("LLM_MODEL"))
-    parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
-    parser.add_argument("--only", nargs="+", metavar="ID", help="run only these question ids")
-    parser.add_argument("--run", help="name of the results folder; reuse it to resume")
-    parser.add_argument("--list-models", action="store_true", help="list the provider's models and exit")
-    parser.add_argument("--dry-run", action="store_true", help="show prompt sizes without calling any LLM")
-    args = parser.parse_args()
+def slug(text):
+    return re.sub(r"[^\w.-]+", "-", text)
 
-    conditions = {name: CONDITIONS[name]() for name in args.conditions}
-    questions = json.loads(QUESTIONS.read_text("utf-8"))["questions"]
-    if args.only:
-        questions = [q for q in questions if q["id"] in args.only]
-    if args.dry_run:
-        for name, condition in conditions.items():
-            chars = len(SYSTEM) + len(condition.grounding)
-            print(f"{name}: about {chars // 4} input tokens per call, "
-                  f"{chars // 4 * len(questions)} for {len(questions)} questions without retries")
-        return
-    if not args.provider:
-        parser.error("give --provider or set LLM_PROVIDER")
-    llm = LLM(args.provider, args.model)
-    if args.list_models:
-        print("\n".join(llm.models()))
-        return
-    if not args.model:
-        parser.error("give --model or set LLM_MODEL (see --list-models)")
 
-    run = args.run or re.sub(r"[^\w.-]+", "-", f"{datetime.now():%Y%m%d-%H%M%S}-{args.provider}-{args.model}")
-    folder = Path("results") / run
+def run_model(llm, provider, model, questions, conditions, folder):
+    """Run the questions that are not in this model's folder yet. Raises ProviderError."""
     folder.mkdir(parents=True, exist_ok=True)
     log = folder / "results.jsonl"
     records = [json.loads(line) for line in log.read_text("utf-8").splitlines()] if log.exists() else []
-    if any((r["provider"], r["model"]) != (args.provider, args.model) for r in records):
-        parser.error(f"run {run!r} was made with another provider or model")
     done = {(r["condition"], r["id"]) for r in records}
-
-    stopped = None
     try:
         for question in questions:
             for name, condition in conditions.items():
                 if (name, question["id"]) in done:
                     continue
                 record = {"condition": name, "id": question["id"], "difficulty": question["difficulty"],
-                          "provider": args.provider, "model": args.model, **solve(llm, condition, question)}
+                          "provider": provider, "model": model, "temperature": llm.temperature,  # None = model default
+                          **solve(llm, condition, question)}
                 records.append(record)
                 with log.open("a", encoding="utf-8", newline="\n") as fh:
                     fh.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
-                print(f"{question['id']} {name} {'ok   ' if record['correct'] else 'WRONG'} "
+                print(f"{model} {question['id']} {name} {'ok   ' if record['correct'] else 'WRONG'} "
                       f"attempts={record['attempts']} tokens={record['tokens_in']}+{record['tokens_out']}", flush=True)
-    except OutOfQuota as error:
-        stopped = f"stopped: {error}\nresume later with: --provider {args.provider} --model {args.model} --run {run}"
+    finally:
+        if records:
+            summary = {"provider": provider, "model": model, "temperature": llm.temperature,
+                       "conditions": summarise(records)}
+            (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
 
-    if records:
-        summary = {"provider": args.provider, "model": args.model, "conditions": summarise(records)}
-        (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
-        print(json.dumps(summary, indent=2), f"\nsaved in {folder}")
-    if stopped:
-        sys.exit(stopped)
+
+def report(folder):
+    """Combine the per-model summaries into results/<run>/summary.json and print them as a table."""
+    summaries = [json.loads(path.read_text("utf-8")) for path in sorted(folder.glob("*/summary.json"))]
+    if not summaries:
+        return
+    (folder / "summary.json").write_text(json.dumps(summaries, indent=2) + "\n", "utf-8")
+    print(f"\n{'model':28} cond   n  accuracy  valid  invented  tokens in+out")
+    for s in summaries:
+        for name, c in s["conditions"].items():
+            print(f"{s['model']:28} {name:4} {c['questions']:3}  {c['execution_accuracy']:8.0%}  {c['valid_query_rate']:5.0%}  "
+                  f"{c['hallucination_rate']:8.0%}  {c['tokens_in']}+{c['tokens_out']}")
+    print(f"saved in {folder}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--provider", help="only the models of this provider")
+    parser.add_argument("--model", help="one model id (with --provider), listed in models.json or not")
+    parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
+    parser.add_argument("--only", nargs="+", metavar="ID", help="run only these question ids")
+    parser.add_argument("--run", help="name of the results folder; reuse it to resume")
+    parser.add_argument("--list-models", action="store_true", help="list the models your key can use and exit")
+    parser.add_argument("--dry-run", action="store_true", help="show prompt sizes without calling any LLM")
+    args = parser.parse_args()
+
+    if (args.model or args.list_models) and not args.provider:
+        parser.error("--model and --list-models need --provider")
+    if args.list_models:
+        try:
+            print("\n".join(LLM(args.provider, None).models()))
+        except ProviderError as error:
+            sys.exit(str(error))
+        return
+    listed = json.loads(MODELS.read_text("utf-8"))
+    targets = [(args.provider, args.model)] if args.model else [
+        (provider, model) for provider, models in listed.items() if args.provider in (None, provider) for model in models]
+    if not targets:
+        parser.error(f"no models listed for {args.provider!r} in {MODELS.name}")
+
+    conditions = {name: CONDITIONS[name]() for name in args.conditions}
+    questions = json.loads(QUESTIONS.read_text("utf-8"))["questions"]
+    if args.only:
+        questions = [q for q in questions if q["id"] in args.only]
+    if args.dry_run:
+        print("models:", ", ".join(model for _, model in targets))
+        for name, condition in conditions.items():
+            chars = len(SYSTEM) + len(condition.grounding)
+            print(f"{name}: about {chars // 4} input tokens per call, "
+                  f"{chars // 4 * len(questions)} per model for {len(questions)} questions without retries")
+        return
+
+    run = args.run or f"{datetime.now():%Y%m%d-%H%M%S}"
+    folder = Path("results") / run
+    failed = []
+    for provider, model in targets:
+        try:
+            run_model(LLM(provider, model), provider, model, questions, conditions, folder / slug(f"{provider}-{model}"))
+        except ProviderError as error:
+            print(f"{model} stopped: {error}", flush=True)
+            failed.append(model)
+    report(folder)
+    if failed:
+        sys.exit(f"\nnot finished: {', '.join(failed)}\nrepeat the same command with --run {run} to resume")
 
 
 if __name__ == "__main__":
