@@ -23,7 +23,7 @@
       "topics": [
         "funnel"
       ],
-      "question": "How many marketing qualified leads came from paid search?",
+      "question": "How many marketing qualified leads have the origin 'paid_search'?",
       "answer": [
         {
           "leads": 1586
@@ -382,7 +382,7 @@
       "topics": [
         "payments"
       ],
-      "question": "What is the average number of installments for credit card payments?",
+      "question": "What is the average number of installments for payments of type 'credit_card'?",
       "answer": [
         {
           "avg_installments": 3.51
@@ -486,7 +486,7 @@
         "funnel",
         "sales"
       ],
-      "question": "How many unique customers (people) bought from sellers acquired through paid search?",
+      "question": "How many unique customers (people) bought from sellers acquired through paid search (lead origin 'paid_search')?",
       "answer": [
         {
           "customers": 1234
@@ -518,7 +518,7 @@
         "funnel",
         "reviews"
       ],
-      "question": "What is the average score of reviews on orders that include an item from a seller acquired through organic search? Count each review once.",
+      "question": "What is the average score of reviews on orders that include an item from a seller acquired through organic search (lead origin 'organic_search')? Count each review once.",
       "answer": [
         {
           "avg_score": 4.36
