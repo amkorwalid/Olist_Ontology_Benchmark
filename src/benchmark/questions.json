@@ -1,10 +1,10 @@
 {
   "meta": {
-    "status": "proposal, not frozen",
+    "status": "frozen on 2026-12-10",
     "data": "Olist Brazilian e-commerce + marketing funnel, as loaded into PostgreSQL (schema olist) and Fuseki /olist",
     "verification": "each answer was returned identically by the gold SQL and the gold SPARQL query",
     "scoring_notes": [
-      "compare values by position, not by column name",
+      "compare the values in each row regardless of column name or column order",
       "compare numbers rounded to 2 decimals",
       "row order matters where the question asks for a ranking or an order",
       "revenue and item revenue mean the sum of order item price, without freight"
@@ -199,7 +199,7 @@
       "topics": [
         "sales"
       ],
-      "question": "Which three product categories (English names) sold the most order items?",
+      "question": "Which three product categories (English names) sold the most order items, and how many items did each sell?",
       "answer": [
         {
           "category": "bed_bath_table",
@@ -326,7 +326,7 @@
       "topics": [
         "funnel"
       ],
-      "question": "Among business segments with at least 30 closed deals, which three have the shortest average number of calendar days from first contact to won date?",
+      "question": "Among business segments with at least 30 closed deals, which three have the shortest average number of calendar days from first contact to won date, and what is each average?",
       "answer": [
         {
           "segment": "pet",
@@ -444,7 +444,7 @@
         "funnel",
         "sales"
       ],
-      "question": "Which lead origin generated the most item revenue (sum of item price) through the sellers it produced? Treat 'unknown' as an origin like any other.",
+      "question": "Which lead origin generated the most item revenue (sum of item price) through the sellers it produced? Give the origin and its revenue. Treat 'unknown' as an origin like any other.",
       "answer": [
         {
           "origin": "unknown",
@@ -461,7 +461,7 @@
         "funnel",
         "sales"
       ],
-      "question": "Which three business segments have sellers with the highest total item revenue?",
+      "question": "Which three business segments have sellers with the highest total item revenue (sum of item price), and what is each total?",
       "answer": [
         {
           "segment": "watches",
