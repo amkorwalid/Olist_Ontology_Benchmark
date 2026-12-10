@@ -64,11 +64,13 @@ services:
 
   benchmark:
     build: { context: ., dockerfile: docker/python/Dockerfile }
-    command: python -m src.benchmark.runner --conditions A B C
+    command: python -m src.benchmark.runner
     env_file: .env
     volumes:
       - ./results:/app/results
-      - ./src/benchmark/questions.json:/app/src/benchmark/questions.json:ro
+      - ./src:/app/src:ro
+      - ./ontology:/app/ontology:ro
+      - ./docker/postgres/init:/app/docker/postgres/init:ro
     depends_on:
       postgres: { condition: service_healthy }
       fuseki: { condition: service_healthy }

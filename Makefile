@@ -27,7 +27,7 @@ logs:
 etl:            ## download, load PostgreSQL, build and load the graph
 	docker compose run --rm etl
 
-benchmark:      ## run conditions A B C
+benchmark:      ## run conditions A and B (needs LLM_PROVIDER, LLM_MODEL and a key)
 	docker compose run --rm benchmark
 
 app:            ## start the Streamlit demo
