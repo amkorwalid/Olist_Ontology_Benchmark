@@ -50,6 +50,15 @@ ex:OrderItem a owl:Class ;
     rdfs:label "Order item" ;
     rdfs:comment "One line of an order: one product from one seller at a price and freight value." .
 ex:Review a owl:Class ; rdfs:label "Review" .
+ex:Payment a owl:Class ;
+    rdfs:label "Payment" ;
+    rdfs:comment "One payment record of an order. An order can be paid in several parts." .
+ex:ZipArea a owl:Class ;
+    rdfs:label "Zip area" ;
+    rdfs:comment "The area sharing a zip code prefix (first five digits)." .
+ex:GeoPoint a owl:Class ;
+    rdfs:label "Geo point" ;
+    rdfs:comment "One coordinate record within a zip area. An area usually has many." .
 
 # ---------- Object properties: funnel ----------
 
@@ -80,6 +89,12 @@ ex:containsItem a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Orde
 ex:ofProduct a owl:ObjectProperty ; rdfs:domain ex:OrderItem ; rdfs:range ex:Product .
 ex:soldBy a owl:ObjectProperty ; rdfs:domain ex:OrderItem ; rdfs:range ex:Seller .
 ex:hasReview a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Review .
+ex:hasPayment a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Payment .
+# No domain: both customers and sellers use it, and two domains would infer both classes.
+ex:locatedIn a owl:ObjectProperty ;
+    rdfs:comment "The zip area of a customer or a seller." ;
+    rdfs:range ex:ZipArea .
+ex:inZipArea a owl:ObjectProperty ; rdfs:domain ex:GeoPoint ; rdfs:range ex:ZipArea .
 
 # ---------- Datatype properties: Lead / Deal ----------
 
@@ -135,3 +150,17 @@ ex:reviewCommentTitle a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:rang
 ex:reviewCommentMessage a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:range xsd:string .
 ex:reviewCreationDate a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:range xsd:dateTime .
 ex:reviewAnswerTimestamp a owl:DatatypeProperty ; rdfs:domain ex:Review ; rdfs:range xsd:dateTime .
+
+# ---------- Datatype properties: Payment / ZipArea / GeoPoint ----------
+
+ex:paymentSequential a owl:DatatypeProperty ; rdfs:domain ex:Payment ; rdfs:range xsd:integer .
+ex:paymentType a owl:DatatypeProperty ; rdfs:domain ex:Payment ; rdfs:range xsd:string ;
+    rdfs:comment "credit_card, boleto, voucher, debit_card or not_defined." .
+ex:paymentInstallments a owl:DatatypeProperty ; rdfs:domain ex:Payment ; rdfs:range xsd:integer .
+ex:paymentValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:Payment ; rdfs:range xsd:decimal .
+
+ex:zipCodePrefix a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ex:ZipArea ; rdfs:range xsd:string .
+ex:latitude a owl:DatatypeProperty ; rdfs:domain ex:GeoPoint ; rdfs:range xsd:double .
+ex:longitude a owl:DatatypeProperty ; rdfs:domain ex:GeoPoint ; rdfs:range xsd:double .
+ex:geoCity a owl:DatatypeProperty ; rdfs:domain ex:GeoPoint ; rdfs:range xsd:string .
+ex:geoState a owl:DatatypeProperty ; rdfs:domain ex:GeoPoint ; rdfs:range xsd:string .

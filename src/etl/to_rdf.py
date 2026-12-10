@@ -3,7 +3,8 @@
 Reads Postgres, not the CSVs, so both stores hold identical data. Vocabulary (the ontology must match):
     ex:  http://example.org/olist#       classes and properties
     id:  http://example.org/olist/id/    instances, e.g. id:lead/{mql_id}
-Not mapped: payments, geolocation (outside the ontology spec).
+Geolocation rows have no key: each is a GeoPoint in the ZipArea of its zip prefix, which customers and sellers
+are locatedIn.
 """
 import json
 import logging
@@ -74,7 +75,8 @@ ENTITIES = [
     Entity("seller", """(SELECT * FROM sellers UNION ALL SELECT seller_id, NULL, NULL, NULL FROM closed_deals
            WHERE seller_id NOT IN (SELECT seller_id FROM sellers)) t""", "seller", ["seller_id"], "Seller",
            data={"seller_zip_code_prefix": "sellerZipCodePrefix", "seller_city": "sellerCity",
-                 "seller_state": "sellerState"}),
+                 "seller_state": "sellerState"},
+           refs={"seller_zip_code_prefix": ("locatedIn", "zipArea")}),
     Entity("sells", "(SELECT DISTINCT seller_id, product_id FROM order_items) t", "seller", ["seller_id"],
            refs={"product_id": ("sells", "product")}),
     Entity("product", "products", "product", ["product_id"], "Product",
@@ -85,7 +87,8 @@ ENTITIES = [
            refs={"product_category_name": ("belongsToCategory", "category")}),
     Entity("customer", "customers", "customer", ["customer_id"], "Customer",
            data={"customer_unique_id": "customerUniqueId", "customer_zip_code_prefix": "customerZipCodePrefix",
-                 "customer_city": "customerCity", "customer_state": "customerState"}),
+                 "customer_city": "customerCity", "customer_state": "customerState"},
+           refs={"customer_zip_code_prefix": ("locatedIn", "zipArea")}),
     Entity("order", "orders", "order", ["order_id"], "Order",
            data={"order_status": "orderStatus", "order_purchase_timestamp": "orderPurchaseTimestamp",
                  "order_approved_at": "orderApprovedAt", "order_delivered_carrier_date": "orderDeliveredCarrierDate",
@@ -102,6 +105,22 @@ ENTITIES = [
                  "review_comment_message": "reviewCommentMessage", "review_creation_date": "reviewCreationDate",
                  "review_answer_timestamp": "reviewAnswerTimestamp"},
            inv=("hasReview", "order", "order_id")),
+    Entity("payment", "order_payments", "payment", ["order_id", "payment_sequential"], "Payment",
+           data={"payment_sequential": "paymentSequential", "payment_type": "paymentType",
+                 "payment_installments": "paymentInstallments", "payment_value": "paymentValue"},
+           inv=("hasPayment", "order", "order_id")),
+    # Every zip prefix in use, including customer/seller zips that have no coordinates.
+    Entity("zip_area", """(SELECT geolocation_zip_code_prefix AS zip FROM geolocation
+           UNION SELECT customer_zip_code_prefix FROM customers
+           UNION SELECT seller_zip_code_prefix FROM sellers) t""", "zipArea", ["zip"], "ZipArea",
+           data={"zip": "zipCodePrefix"}),
+    # Rows are distinct after loading, so ordering by every column gives each a stable number.
+    Entity("geo_point", """(SELECT row_number() OVER (ORDER BY geolocation_zip_code_prefix, geolocation_lat,
+           geolocation_lng, geolocation_city, geolocation_state) AS n, * FROM geolocation) t""",
+           "geoPoint", ["n"], "GeoPoint",
+           data={"geolocation_lat": "latitude", "geolocation_lng": "longitude",
+                 "geolocation_city": "geoCity", "geolocation_state": "geoState"},
+           refs={"geolocation_zip_code_prefix": ("inZipArea", "zipArea")}),
 ]
 
 
