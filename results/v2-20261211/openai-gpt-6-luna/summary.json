@@ -1,0 +1,40 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "temperature": null,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 100,
+      "execution_accuracy": 0.93,
+      "valid_query_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.0,
+      "tokens_in": 80415,
+      "tokens_out": 25752,
+      "mean_seconds": 2.598,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.9,
+        "aggregation": 0.967,
+        "combined": 0.9
+      }
+    },
+    "B": {
+      "questions": 100,
+      "execution_accuracy": 0.93,
+      "valid_query_rate": 0.846,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.17,
+      "tokens_in": 327202,
+      "tokens_out": 58398,
+      "mean_seconds": 12.012,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.9,
+        "aggregation": 0.967,
+        "combined": 0.9
+      }
+    }
+  }
+}

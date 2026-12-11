@@ -1,0 +1,40 @@
+{
+  "provider": "openrouter",
+  "model": "google/gemma-3-12b-it",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 20,
+      "execution_accuracy": 0.5,
+      "valid_query_rate": 0.826,
+      "hallucination_rate": 0.043,
+      "mean_attempts": 1.15,
+      "tokens_in": 23936,
+      "tokens_out": 2958,
+      "mean_seconds": 4.579,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.333,
+        "aggregation": 1.0,
+        "combined": 0.0
+      }
+    },
+    "B": {
+      "questions": 20,
+      "execution_accuracy": 0.3,
+      "valid_query_rate": 0.25,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 2.2,
+      "tokens_in": 141998,
+      "tokens_out": 9465,
+      "mean_seconds": 14.017,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.5,
+        "aggregation": 0.167,
+        "combined": 0.0
+      }
+    }
+  }
+}

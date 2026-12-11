@@ -8,9 +8,12 @@ data/rdf/*
 !data/raw/.gitkeep
 !data/rdf/.gitkeep
 
-# Benchmark outputs
+# Benchmark outputs: new runs stay local; these three are kept in the repository
 results/*
 !results/.gitkeep
+!results/20261210-134942/
+!results/v2-20261211/
+!results/test-opensource-slm/
 
 # Third-party repo cloned for condition C
 vendor/*

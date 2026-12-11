@@ -1,0 +1,39 @@
+{
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "temperature": 0.0,
+  "conditions": {
+    "A": {
+      "questions": 30,
+      "execution_accuracy": 0.767,
+      "valid_query_rate": 0.968,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.033,
+      "tokens_in": 27476,
+      "tokens_out": 1758,
+      "mean_seconds": 0.623,
+      "accuracy_by_difficulty": {
+        "simple": 1.0,
+        "join": 0.714,
+        "aggregation": 0.75,
+        "multi-hop": 0.571
+      }
+    },
+    "B": {
+      "questions": 30,
+      "execution_accuracy": 0.8,
+      "valid_query_rate": 0.833,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.2,
+      "tokens_in": 107182,
+      "tokens_out": 4585,
+      "mean_seconds": 1.539,
+      "accuracy_by_difficulty": {
+        "simple": 1.0,
+        "join": 1.0,
+        "aggregation": 0.625,
+        "multi-hop": 0.571
+      }
+    }
+  }
+}

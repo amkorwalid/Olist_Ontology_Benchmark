@@ -1,0 +1,40 @@
+{
+  "provider": "openrouter",
+  "model": "qwen/qwen3.5-9b",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 20,
+      "execution_accuracy": 0.7,
+      "valid_query_rate": 0.8,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.25,
+      "tokens_in": 22632,
+      "tokens_out": 74635,
+      "mean_seconds": 36.191,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.667,
+        "aggregation": 1.0,
+        "combined": 0.333
+      }
+    },
+    "B": {
+      "questions": 20,
+      "execution_accuracy": 0.45,
+      "valid_query_rate": 0.485,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.65,
+      "tokens_in": 99213,
+      "tokens_out": 84454,
+      "mean_seconds": 44.135,
+      "accuracy_by_difficulty": {
+        "direct": 0.5,
+        "join": 0.667,
+        "aggregation": 0.667,
+        "combined": 0.0
+      }
+    }
+  }
+}

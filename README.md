@@ -361,7 +361,7 @@ docker compose --profile condition-c up -d auto-ontology
 
 **Controls.** Same LLM, temperature 0, same prompt template structure, same questions, same data. Only the grounding changes. Before a SPARQL query runs, the harness declares any of the `ex:`, `rdfs:`, `xsd:` and `fn:` prefixes the model used but left out. This was added on 2026-12-11, after seeing small models fail on it, so condition B results saved before then are not comparable with later ones. One exception: `gpt-6-luna` accepts only its default temperature (1), so run it several times and report the range.
 
-Results are written to `results/<run>/<model>/`: `results.jsonl` (one line per question and condition, with the generated query) and `summary.json`. `results/<run>/summary.json` combines all models. A query that fails to execute gets two retries with the error message.
+Results are written to `results/<run>/<model>/`: `results.jsonl` (one line per question and condition, with the generated query) and `summary.json`. `results/<run>/summary.json` combines all models. Three runs are kept in the repository (see `.gitignore`); new ones stay local. A query that fails to execute gets two retries with the error message.
 
 ---
 

@@ -1,0 +1,39 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "temperature": 0.0,
+  "conditions": {
+    "A": {
+      "questions": 30,
+      "execution_accuracy": 0.833,
+      "valid_query_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.0,
+      "tokens_in": 25628,
+      "tokens_out": 9454,
+      "mean_seconds": 0.845,
+      "accuracy_by_difficulty": {
+        "simple": 1.0,
+        "join": 0.714,
+        "aggregation": 0.875,
+        "multi-hop": 0.714
+      }
+    },
+    "B": {
+      "questions": 30,
+      "execution_accuracy": 0.667,
+      "valid_query_rate": 0.692,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.3,
+      "tokens_in": 110646,
+      "tokens_out": 37440,
+      "mean_seconds": 2.184,
+      "accuracy_by_difficulty": {
+        "simple": 1.0,
+        "join": 0.857,
+        "aggregation": 0.5,
+        "multi-hop": 0.286
+      }
+    }
+  }
+}

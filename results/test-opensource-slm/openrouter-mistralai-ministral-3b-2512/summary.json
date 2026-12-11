@@ -1,0 +1,40 @@
+{
+  "provider": "openrouter",
+  "model": "mistralai/ministral-3b-2512",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 20,
+      "execution_accuracy": 0.2,
+      "valid_query_rate": 0.485,
+      "hallucination_rate": 0.333,
+      "mean_attempts": 1.65,
+      "tokens_in": 32170,
+      "tokens_out": 4820,
+      "mean_seconds": 2.007,
+      "accuracy_by_difficulty": {
+        "direct": 0.5,
+        "join": 0.0,
+        "aggregation": 0.5,
+        "combined": 0.0
+      }
+    },
+    "B": {
+      "questions": 20,
+      "execution_accuracy": 0.05,
+      "valid_query_rate": 0.146,
+      "hallucination_rate": 0.083,
+      "mean_attempts": 2.4,
+      "tokens_in": 156498,
+      "tokens_out": 14146,
+      "mean_seconds": 3.849,
+      "accuracy_by_difficulty": {
+        "direct": 0.5,
+        "join": 0.0,
+        "aggregation": 0.0,
+        "combined": 0.0
+      }
+    }
+  }
+}

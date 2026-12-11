@@ -1,0 +1,39 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "temperature": null,
+  "conditions": {
+    "A": {
+      "questions": 30,
+      "execution_accuracy": 0.933,
+      "valid_query_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.0,
+      "tokens_in": 23708,
+      "tokens_out": 4856,
+      "mean_seconds": 2.413,
+      "accuracy_by_difficulty": {
+        "simple": 1.0,
+        "join": 0.857,
+        "aggregation": 0.875,
+        "multi-hop": 1.0
+      }
+    },
+    "B": {
+      "questions": 30,
+      "execution_accuracy": 0.967,
+      "valid_query_rate": 0.811,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.233,
+      "tokens_in": 102392,
+      "tokens_out": 10628,
+      "mean_seconds": 4.186,
+      "accuracy_by_difficulty": {
+        "simple": 1.0,
+        "join": 1.0,
+        "aggregation": 0.875,
+        "multi-hop": 1.0
+      }
+    }
+  }
+}

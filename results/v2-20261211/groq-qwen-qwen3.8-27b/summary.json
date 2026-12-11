@@ -1,0 +1,38 @@
+{
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 53,
+      "execution_accuracy": 0.774,
+      "valid_query_rate": 0.981,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.019,
+      "tokens_in": 48223,
+      "tokens_out": 4530,
+      "mean_seconds": 0.791,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.7,
+        "aggregation": 0.769
+      }
+    },
+    "B": {
+      "questions": 52,
+      "execution_accuracy": 0.75,
+      "valid_query_rate": 0.721,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.308,
+      "tokens_in": 205612,
+      "tokens_out": 10749,
+      "mean_seconds": 14.031,
+      "accuracy_by_difficulty": {
+        "direct": 0.8,
+        "join": 0.8,
+        "aggregation": 0.583
+      }
+    }
+  }
+}

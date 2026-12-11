@@ -1,0 +1,21 @@
+{
+  "provider": "gemini",
+  "model": "gemini-4-hydrogen",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 1,
+      "execution_accuracy": 1.0,
+      "valid_query_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.0,
+      "tokens_in": 1004,
+      "tokens_out": 319,
+      "mean_seconds": 4.21,
+      "accuracy_by_difficulty": {
+        "direct": 1.0
+      }
+    }
+  }
+}

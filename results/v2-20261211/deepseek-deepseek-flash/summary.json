@@ -1,0 +1,40 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 100,
+      "execution_accuracy": 0.96,
+      "valid_query_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.0,
+      "tokens_in": 87040,
+      "tokens_out": 76073,
+      "mean_seconds": 7.038,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.933,
+        "aggregation": 1.0,
+        "combined": 0.933
+      }
+    },
+    "B": {
+      "questions": 100,
+      "execution_accuracy": 0.95,
+      "valid_query_rate": 0.787,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.27,
+      "tokens_in": 373269,
+      "tokens_out": 154623,
+      "mean_seconds": 11.462,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.9,
+        "aggregation": 0.967,
+        "combined": 0.967
+      }
+    }
+  }
+}

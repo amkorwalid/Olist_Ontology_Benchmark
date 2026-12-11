@@ -1,0 +1,40 @@
+{
+  "provider": "openrouter",
+  "model": "openai/gpt-oss-20b",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 20,
+      "execution_accuracy": 0.8,
+      "valid_query_rate": 0.952,
+      "hallucination_rate": 0.048,
+      "mean_attempts": 1.05,
+      "tokens_in": 18241,
+      "tokens_out": 12260,
+      "mean_seconds": 6.115,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.667,
+        "aggregation": 1.0,
+        "combined": 0.667
+      }
+    },
+    "B": {
+      "questions": 20,
+      "execution_accuracy": 0.65,
+      "valid_query_rate": 0.826,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.15,
+      "tokens_in": 64990,
+      "tokens_out": 68697,
+      "mean_seconds": 31.788,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.667,
+        "aggregation": 1.0,
+        "combined": 0.167
+      }
+    }
+  }
+}

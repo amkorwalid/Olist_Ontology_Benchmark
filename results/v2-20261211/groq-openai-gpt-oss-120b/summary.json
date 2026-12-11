@@ -1,0 +1,40 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 87,
+      "execution_accuracy": 0.839,
+      "valid_query_rate": 0.956,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.034,
+      "tokens_in": 78753,
+      "tokens_out": 37112,
+      "mean_seconds": 1.357,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.9,
+        "aggregation": 0.833,
+        "combined": 0.647
+      }
+    },
+    "B": {
+      "questions": 86,
+      "execution_accuracy": 0.791,
+      "valid_query_rate": 0.83,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.163,
+      "tokens_in": 287095,
+      "tokens_out": 63435,
+      "mean_seconds": 3.645,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.9,
+        "aggregation": 0.767,
+        "combined": 0.5
+      }
+    }
+  }
+}
