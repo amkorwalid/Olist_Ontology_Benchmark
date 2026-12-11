@@ -64,12 +64,16 @@ class LLM:
                 elif not response.ok:
                     raise ProviderError(problem)
                 else:
-                    break
+                    try:
+                        data = response.json()
+                    except ValueError:
+                        data = None
+                    if isinstance(data, dict) and data.get("choices"):  # a 200 reply can still be empty or null
+                        break
             if wait > 120 or attempt == 5:
                 raise OutOfQuota(problem)
             log.info("%s: waiting %.0fs", problem[:80], wait)
             time.sleep(wait)
-        data = response.json()
         usage = data.get("usage") or {}
         tokens_in = usage.get("prompt_tokens", 0)
         # total - prompt also counts the hidden "thinking" tokens that some providers bill as output
