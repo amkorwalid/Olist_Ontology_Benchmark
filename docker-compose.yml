@@ -79,9 +79,11 @@ services:
 
   app:
     build: { context: ., dockerfile: docker/python/Dockerfile }
-    command: streamlit run src/app/streamlit_app.py --server.address 0.0.0.0
+    command: streamlit run src/app/main.py --server.address 0.0.0.0
     env_file: .env
     ports: ["8501:8501"]
+    volumes:
+      - ./results:/app/results:ro
     depends_on: [fuseki]
     networks: [kg-net]
 
