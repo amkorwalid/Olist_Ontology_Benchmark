@@ -28,7 +28,7 @@ OPENROUTER_HOSTS = {
     "google/gemma-4-26b-a4b-it": "coreweave/bf16",
     "meta-llama/llama-3.2-3b-instruct": "parasail/bf16",
     "meta-llama/llama-3.1-8b-instruct": "coreweave/bf16",
-    "qwen/qwen3.5-9b": "deepinfra/bf16",
+    "qwen/qwen3.5-9b": "parasail/bf16",
     "qwen/qwen3-14b": "deepinfra/fp8",
     "openai/gpt-oss-20b": "deepinfra/bf16",
 }
