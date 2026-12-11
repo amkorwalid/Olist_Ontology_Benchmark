@@ -1,6 +1,6 @@
 {
-  "groq": ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"],
-  "gemini": ["gemini-4-hydrogen"],
+  "openai": ["gpt-6-luna"],
   "deepseek": ["deepseek-flash"],
-  "openai": ["gpt-6-luna"]
+  "gemini": ["gemini-4-hydrogen"],
+  "groq": ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 }
