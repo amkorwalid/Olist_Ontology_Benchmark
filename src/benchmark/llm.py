@@ -12,9 +12,26 @@ PROVIDERS = {
     "groq": "https://api.groq.com/openai/v1",
     "deepseek": "https://api.deepseek.com",
     "openai": "https://api.openai.com/v1",
+    "openrouter": "https://openrouter.ai/api/v1",
 }
 # These reject any temperature but their default (1), so LLM_TEMPERATURE is not sent to them.
 DEFAULT_TEMPERATURE_ONLY = {"gpt-6-luna"}
+# OpenRouter serves a model from several hosts at different precisions, so each model stays on one:
+# the fullest precision on offer.
+OPENROUTER_MAX_TOKENS = 8000  # a model that loops would otherwise write for half an hour
+OPENROUTER_HOSTS = {
+    "mistralai/ministral-3b-2512": "mistral/zdr",
+    "mistralai/ministral-8b-2512": "mistral/zdr",
+    "mistralai/ministral-14b-2512": "mistral/zdr",
+    "google/gemma-3-4b-it": "deepinfra/bf16",
+    "google/gemma-3-12b-it": "deepinfra/bf16",
+    "google/gemma-4-26b-a4b-it": "coreweave/bf16",
+    "meta-llama/llama-3.2-3b-instruct": "parasail/bf16",
+    "meta-llama/llama-3.1-8b-instruct": "coreweave/bf16",
+    "qwen/qwen3.5-9b": "deepinfra/bf16",
+    "qwen/qwen3-14b": "deepinfra/fp8",
+    "openai/gpt-oss-20b": "deepinfra/bf16",
+}
 
 
 class ProviderError(RuntimeError):
@@ -34,6 +51,10 @@ class LLM:
             raise ProviderError(f"set {provider.upper()}_API_KEY in .env")
         self.url, self.model = PROVIDERS[provider], model
         self.headers = {"Authorization": f"Bearer {key}"}
+        host = OPENROUTER_HOSTS.get(model) if provider == "openrouter" else None
+        self.extra = {"provider": {"only": [host], "allow_fallbacks": False}} if host else {}
+        if provider == "openrouter":
+            self.extra["max_tokens"] = OPENROUTER_MAX_TOKENS
         self.temperature = None if model in DEFAULT_TEMPERATURE_ONLY else float(os.getenv("LLM_TEMPERATURE") or 0)
 
     def models(self):
@@ -44,7 +65,7 @@ class LLM:
 
     def ask(self, messages):
         """Return (text, input tokens, output tokens, seconds), waiting out rate limits and outages."""
-        body = {"model": self.model, "messages": messages}
+        body = {"model": self.model, "messages": messages, **self.extra}
         if self.temperature is not None:
             body["temperature"] = self.temperature
         for attempt in range(6):
