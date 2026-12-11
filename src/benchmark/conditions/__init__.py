@@ -14,6 +14,9 @@ from src.etl.load_postgres import connect
 SCHEMA = Path("docker/postgres/init/02_schema.sql")
 ONTOLOGY = Path("ontology/olist.ttl")
 NAMESPACE = "http://example.org/olist#"
+# Added to a SPARQL query that uses one without declaring it: boilerplate that SQL has no equivalent of.
+PREFIXES = {"ex": NAMESPACE, "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+            "xsd": "http://www.w3.org/2001/XMLSchema#", "fn": "http://www.w3.org/2005/xpath-functions#"}
 TIMEOUT = 60       # seconds, the same for both engines
 MAX_ROWS = 1000    # every gold answer is far smaller
 
@@ -66,7 +69,7 @@ class ConditionB:
         """SPARQL raises no error for an unknown term, so compare the query with the ontology."""
         prefixes = dict(re.findall(r"PREFIX\s+([\w-]*):\s*<([^>]*)>", query, re.I))
         used = set(re.findall(rf"<{re.escape(NAMESPACE)}(\w+)>", query))
-        code = re.sub(r"#[^\n]*", "", re.sub(r'"[^"\n]*"|<[^<>\s]*>', " ", query))  # drop strings, IRIs, comments
+        code = _bare(query)
         for prefix in [p for p, iri in prefixes.items() if iri == NAMESPACE] or ["ex"]:
             used |= set(re.findall(rf"(?<![\w-]){prefix}:(\w+)", code))
         wrong = {iri for iri in prefixes.values() if "olist" in iri and iri != NAMESPACE}
@@ -75,7 +78,7 @@ class ConditionB:
     def execute(self, query):
         invented = self.invented(query)
         try:
-            response = requests.post(self.url, data={"query": query, "timeout": TIMEOUT},
+            response = requests.post(self.url, data={"query": add_prefixes(query), "timeout": TIMEOUT},
                                      headers={"Accept": "application/sparql-results+json"}, timeout=TIMEOUT + 10)
             if not response.ok:
                 return None, response.text[:500].strip(), invented
@@ -86,6 +89,20 @@ class ConditionB:
             return [[body["boolean"]]], None, invented
         names = body["head"]["vars"]
         return [[_value(row.get(n)) for n in names] for row in body["results"]["bindings"][:MAX_ROWS]], None, invented
+
+
+def _bare(query):
+    """The query without its strings, IRIs and comments."""
+    return re.sub(r"#[^\n]*", "", re.sub(r'"[^"\n]*"|<[^<>\s]*>', " ", query))
+
+
+def add_prefixes(query):
+    """Declare the standard prefixes the query uses but left out; change nothing else."""
+    code = _bare(query)
+    missing = [p for p in PREFIXES
+               if re.search(rf"(?<![\w-]){p}:", code) and not re.search(rf"PREFIX\s+{p}\s*:", code, re.I)]
+    # on the first line, so the line numbers in an error message still match the model's query
+    return "".join(f"PREFIX {p}: <{PREFIXES[p]}> " for p in missing) + query
 
 
 def _value(cell):
