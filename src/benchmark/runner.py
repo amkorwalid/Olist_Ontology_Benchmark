@@ -4,6 +4,7 @@
     python -m src.benchmark.runner --provider groq     # only that provider's models
     python -m src.benchmark.runner --provider groq --model <id> [--conditions A B] [--only Q01 Q02]
     python -m src.benchmark.runner --provider groq --list-models
+    python -m src.benchmark.runner --questions questions_v2.json   # another question set in this folder
 
 Results go to results/<run>/<model>/. Repeat the command with `--run <run>` to resume an interrupted run.
 """
@@ -104,7 +105,7 @@ def slug(text):
     return re.sub(r"[^\w.-]+", "-", text)
 
 
-def run_model(llm, provider, model, questions, conditions, folder):
+def run_model(llm, provider, model, questions, questions_file, conditions, folder):
     """Run the questions that are not in this model's folder yet. Raises ProviderError."""
     folder.mkdir(parents=True, exist_ok=True)
     log = folder / "results.jsonl"
@@ -126,6 +127,7 @@ def run_model(llm, provider, model, questions, conditions, folder):
     finally:
         if records:
             summary = {"provider": provider, "model": model, "temperature": llm.temperature,
+                       "questions_file": questions_file,
                        "conditions": summarise(records)}
             (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
 
@@ -151,6 +153,7 @@ def main():
     parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
     parser.add_argument("--only", nargs="+", metavar="ID", help="run only these question ids")
     parser.add_argument("--run", help="name of the results folder; reuse it to resume")
+    parser.add_argument("--questions", default=QUESTIONS.name, help="questions file in src/benchmark")
     parser.add_argument("--list-models", action="store_true", help="list the models your key can use and exit")
     parser.add_argument("--dry-run", action="store_true", help="show prompt sizes without calling any LLM")
     args = parser.parse_args()
@@ -170,7 +173,7 @@ def main():
         parser.error(f"no models listed for {args.provider!r} in {MODELS.name}")
 
     conditions = {name: CONDITIONS[name]() for name in args.conditions}
-    questions = json.loads(QUESTIONS.read_text("utf-8"))["questions"]
+    questions = json.loads(QUESTIONS.with_name(args.questions).read_text("utf-8"))["questions"]
     if args.only:
         questions = [q for q in questions if q["id"] in args.only]
     if args.dry_run:
@@ -183,10 +186,15 @@ def main():
 
     run = args.run or f"{datetime.now():%Y%m%d-%H%M%S}"
     folder = Path("results") / run
+    for path in folder.glob("*/summary.json"):  # two question sets in one run would be summarised together
+        used = json.loads(path.read_text("utf-8")).get("questions_file", QUESTIONS.name)
+        if used != args.questions:
+            sys.exit(f"{folder} was run with {used}; pass --questions {used} or another --run")
     failed = []
     for provider, model in targets:
         try:
-            run_model(LLM(provider, model), provider, model, questions, conditions, folder / slug(f"{provider}-{model}"))
+            run_model(LLM(provider, model), provider, model, questions, args.questions, conditions,
+                      folder / slug(f"{provider}-{model}"))
         except ProviderError as error:
             print(f"{model} stopped: {error}", flush=True)
             failed.append(model)
