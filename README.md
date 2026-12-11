@@ -95,11 +95,15 @@ olist-kg-benchmark/
 │   │   └── load_fuseki.py    # upload TBox + ABox to Fuseki
 │   ├── benchmark/
 │   │   ├── questions.json    # NL questions, gold queries and answers
+│   │   ├── questions_v2.json # a harder set of 100
 │   │   ├── conditions/       # prompt builders for A, B, C
 │   │   ├── runner.py         # calls the LLM, executes queries
 │   │   └── scoring.py        # metrics
 │   └── app/
-│       └── streamlit_app.py  # demo UI over the SPARQL endpoint
+│       ├── main.py           # the app's pages
+│       ├── streamlit_app.py  # graph explorer over the SPARQL endpoint
+│       ├── benchmark_questions.py  # each question with its gold SQL and SPARQL
+│       └── benchmark_results.py  # charts and answers of a benchmark run
 ├── results/                  # benchmark outputs (CSV, JSON, charts)
 └── requirements.txt
 ```
@@ -141,7 +145,7 @@ docker compose up -d app
 Then open:
 
 - Fuseki UI and SPARQL endpoint: http://localhost:3030
-- Demo app: http://localhost:8501
+- Demo app: http://localhost:8501 (graph explorer), http://localhost:8501/questions (benchmark questions), http://localhost:8501/benchmark (benchmark results)
 - pgAdmin (after `docker compose up -d pgadmin`): http://localhost:5050
 
 ---
@@ -156,7 +160,7 @@ Then open:
 | `etl` | built from `docker/python` | – | One-off job: download, clean, load SQL, generate and load RDF |
 | `auto-ontology` | built from the NVIDIA repo | see its README | Generates the semantic layer from PostgreSQL (condition C) |
 | `benchmark` | built from `docker/python` | – | One-off job: runs the three conditions and writes `results/` |
-| `app` | built from `docker/python` | 8501 | Streamlit demo over the SPARQL endpoint |
+| `app` | built from `docker/python` | 8501 | Streamlit app: graph explorer and benchmark results |
 
 ### Example `docker-compose.yml`
 
@@ -242,9 +246,11 @@ services:
 
   app:
     build: { context: ., dockerfile: docker/python/Dockerfile }
-    command: streamlit run src/app/streamlit_app.py --server.address 0.0.0.0
+    command: streamlit run src/app/main.py --server.address 0.0.0.0
     env_file: .env
     ports: ["8501:8501"]
+    volumes:
+      - ./results:/app/results:ro
     depends_on: [fuseki]
     networks: [kg-net]
 
@@ -297,6 +303,7 @@ GEMINI_API_KEY=
 GROQ_API_KEY=
 DEEPSEEK_API_KEY=
 OPENAI_API_KEY=
+OPENROUTER_API_KEY=
 LLM_TEMPERATURE=0
 
 # NVIDIA Auto Ontology
@@ -333,13 +340,15 @@ Conditions A and B work. The models to benchmark are listed in `src/benchmark/mo
 
 ```bash
 docker compose run --rm benchmark python -m src.benchmark.runner --dry-run                        # prompt sizes, no key needed
-docker compose run --rm benchmark python -m src.benchmark.runner --provider groq --list-models    # model ids your key can use
+docker compose run --rm benchmark python -m src.benchmark.runner --provider openrouter --list-models    # model ids your key can use
 docker compose run --rm benchmark python -m src.benchmark.runner --only Q01                       # quick check of every model
 docker compose run --rm benchmark                                                                 # all models, all questions
-docker compose run --rm benchmark python -m src.benchmark.runner --provider groq                  # one provider's models
+docker compose run --rm benchmark python -m src.benchmark.runner --provider openrouter            # one provider's models
 ```
 
 A model that hits a daily limit is skipped; the command prints the `--run` name to resume it with.
+
+The listed models are eleven small open models (3B to 26B), run through OpenRouter, which serves a model from several hosts at different precisions, so `OPENROUTER_HOSTS` in `llm.py` keeps each one on a single host.
 
 Condition C is not built yet. It needs NVIDIA Auto Ontology:
 
@@ -348,9 +357,9 @@ git clone https://github.com/NVIDIA/auto-ontology.git vendor/auto-ontology
 docker compose --profile condition-c up -d auto-ontology
 ```
 
-**Question set.** `src/benchmark/questions.json` holds 30 to 50 natural language questions (30 now, frozen on 2026-12-10), each with its answer, a gold SQL query, a gold SPARQL query and a difficulty level (simple, join, aggregation, multi-hop). Its `meta.scoring_notes` states how answers are compared. Freeze this file before running any condition, so it isn't tuned to one approach.
+**Question set.** `src/benchmark/questions.json` holds 30 to 50 natural language questions (30 now, frozen on 2026-12-10), each with its answer, a gold SQL query, a gold SPARQL query and a difficulty level (simple, join, aggregation, multi-hop). Its `meta.scoring_notes` states how answers are compared. Freeze this file before running any condition, so it isn't tuned to one approach. `questions_v2.json` is a harder set of 100 (10 direct, 30 join, 30 aggregation, 30 combined), frozen on 2026-12-11; run it with `--questions questions_v2.json`.
 
-**Controls.** Same LLM, temperature 0, same prompt template structure, same questions, same data. Only the grounding changes. One exception: `gpt-6-luna` accepts only its default temperature (1), so run it several times and report the range.
+**Controls.** Same LLM, temperature 0, same prompt template structure, same questions, same data. Only the grounding changes. Before a SPARQL query runs, the harness declares any of the `ex:`, `rdfs:`, `xsd:` and `fn:` prefixes the model used but left out. This was added on 2026-12-11, after seeing small models fail on it, so condition B results saved before then are not comparable with later ones. One exception: `gpt-6-luna` accepts only its default temperature (1), so run it several times and report the range.
 
 Results are written to `results/<run>/<model>/`: `results.jsonl` (one line per question and condition, with the generated query) and `summary.json`. `results/<run>/summary.json` combines all models. A query that fails to execute gets two retries with the error message.
 

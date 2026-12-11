@@ -16,9 +16,9 @@ The comparison is on **executed results scored against gold answers**, not on th
 
 ## Current state
 
-- **Working on the real data:** the Docker stack, the four-step ETL, the ontology (`ontology/olist.ttl`) and a graph explorer app. Fuseki `/olist` holds about 8.2M instance triples (more than half are geolocation points) plus 16 classes, 17 object and 49 datatype properties. Sample SQL and SPARQL answers match.
-- **Questions:** `src/benchmark/questions.json` holds 30 questions, frozen on 2026-12-10: do not change them, or tune the prompts or ontology, to suit model results.
-- **Benchmark harness:** works for conditions A and B. The models to compare are in `src/benchmark/models.json`; no full run has been done yet.
+- **Working on the real data:** the Docker stack, the four-step ETL, the ontology (`ontology/olist.ttl`) and an app with a graph explorer, a benchmark questions page and a benchmark results page. Fuseki `/olist` holds about 8.2M instance triples (more than half are geolocation points) plus 16 classes, 17 object and 49 datatype properties. Sample SQL and SPARQL answers match.
+- **Questions:** `src/benchmark/questions.json` holds 30 questions, frozen on 2026-12-10: do not change them, or tune the prompts or ontology, to suit model results. `questions_v2.json` is a harder set of 100 (direct, join, aggregation, combined), frozen on 2026-12-11 under the same rule; choose it with `--questions questions_v2.json`.
+- **Benchmark harness:** works for conditions A and B. From 2026-12-11 the benchmark covers only eleven open-weight small models, all through OpenRouter (`src/benchmark/models.json`). Earlier runs with larger hosted models (`results/20261210-134942`, `results/v2-20261211`) are kept locally, not committed.
 - **Not built:** condition C, `ontology/shapes.ttl`, and the `vendor/auto-ontology` clone needed for condition C. `/olist-inf` has not been queried at this data size.
 - There are no tests or linter. Changes are checked by running the step and comparing the same question in SQL and SPARQL.
 
@@ -26,7 +26,7 @@ The comparison is on **executed results scored against gold answers**, not on th
 
 Each entry has `id`, `difficulty`, `topics`, `question`, `answer`, `sql` and `sparql`; `meta.scoring_notes` states the comparison rules. Each answer came from the gold SQL and was returned identically by the gold SPARQL.
 
-- `questions.md` next to it is a readable copy for people; update it whenever the JSON changes.
+- `questions.md` and `questions_v2.md` next to them are readable copies for people; update them whenever the JSON changes.
 - The runner compares rows in order, ignores column names and column order, and rounds numbers to 2 decimals.
 - A question must ask for every column of its answer, or a correct query is scored wrong.
 - After changing a question or the data mapping, rerun both gold queries: SPARQL raises no error for a misspelled property, it just returns nothing.
@@ -40,7 +40,7 @@ docker compose build etl                  # services under a profile must be nam
 docker compose run --rm etl               # all four steps: download → load_postgres → to_rdf → load_fuseki
 docker compose run --rm etl python -m src.etl.to_rdf       # one step (about 2.5 min on the full data)
 docker compose run --rm etl python -m src.etl.load_fuseki  # reload graph + ontology (about 1.5 min)
-docker compose build app && docker compose up -d app       # graph explorer
+docker compose build app && docker compose up -d app       # graph explorer, questions and results pages
 docker compose up -d pgadmin                               # Postgres web UI
 docker compose run --rm benchmark python -m src.benchmark.runner --dry-run   # prompt sizes, no key
 docker compose run --rm benchmark python -m src.benchmark.runner --only Q01      # every listed model, one question
@@ -64,8 +64,8 @@ One data flow feeds two stores, so that all benchmark conditions see the same da
 - **Vocabulary:** `ex:` = `http://example.org/olist#`; instances are `http://example.org/olist/id/{kind}/{key}`. A new mapping needs both an `ENTITIES` entry and a declaration in `ontology/olist.ttl` with the same IRI.
 - **`load_fuseki.py`** clears the default graph, then uploads `ontology/*.ttl` (except `shapes.ttl`) and `data/rdf/*.nt`.
 - **Graph shape:** lead → deal → seller ← order item → product, order → items / payments / reviews / customer; customer and seller `locatedIn` a `ZipArea`, which `GeoPoint`s are `inZipArea`. Campaign, Channel and Result from the spec are not mapped (no source data).
-- **`src/app/streamlit_app.py`** is read-only: it walks the neighbourhood of a node over SPARQL. Nodes shared by thousands of things are listed in `HUBS` and not expanded.
-- **`src/benchmark/`:** `llm.py` is one OpenAI-format client for Gemini, Groq, DeepSeek and OpenAI (`{PROVIDER}_API_KEY` in `.env`); `conditions/` holds each condition's grounding, execution and invented-name check; `runner.py` retries on execution errors (3 attempts), scores, and writes `results/<run>/<model>/` plus a combined `summary.json`. A model that fails or runs out of quota is skipped, not fatal. Both conditions share one prompt template: change it for both or neither. A gets only the `CREATE TABLE` statements, B the ontology without `#` comments.
+- **`src/app/`:** `main.py` lists the three pages; `benchmark_questions.py` shows each question's expected answer, gold SQL and gold SPARQL; `benchmark_results.py` charts `results/` (mounted read-only) and shows each model's query per question. **`streamlit_app.py`** is read-only: it walks the neighbourhood of a node over SPARQL. Nodes shared by thousands of things are listed in `HUBS` and not expanded.
+- **`src/benchmark/`:** `llm.py` is one OpenAI-format client for Gemini, Groq, DeepSeek, OpenAI and OpenRouter (`{PROVIDER}_API_KEY` in `.env`; `OPENROUTER_HOSTS` pins each OpenRouter model to one host, so add an entry for a new one); `conditions/` holds each condition's grounding, execution and invented-name check; `runner.py` retries on execution errors (3 attempts), scores, and writes `results/<run>/<model>/` plus a combined `summary.json`. A model that fails or runs out of quota is skipped, not fatal. Both conditions share one prompt template: change it for both or neither. `add_prefixes` declares the standard SPARQL prefixes a model left out (added 2026-12-11, so earlier condition B results are not comparable); saved queries are the model's own text. A gets only the `CREATE TABLE` statements, B the ontology without `#` comments.
 - All services share the `kg-net` network; inside containers the Postgres host is `postgres`.
 
 ## Pitfalls already hit
@@ -74,7 +74,7 @@ One data flow feeds two stores, so that all benchmark conditions see the same da
 - rdflib's `Literal.n3()` triple-quotes multi-line strings, which is invalid N-Triples. `to_rdf.py` escapes strings with `json.dumps`.
 - The `kaggle` package imports `six` without declaring it; keep it in `requirements.txt`.
 - Postgres and pgAdmin passwords are set when their volume is first created. Editing `.env` later does not change them.
-- Jena's `fn:days-from-duration` drops the minus sign of a negative duration; the gold queries apply the sign explicitly.
+- Jena's `fn:days-from-duration` drops the minus sign of a negative duration; the gold queries apply the sign explicitly. Dividing a duration by `"P1D"` loses it too, which marks some correct condition B queries wrong on Q17 and Q18.
 - Fuseki admin endpoints (`/$/**`) need basic auth (`admin` / `FUSEKI_ADMIN_PASSWORD`); data and query endpoints are open. `/olist-inf` is a read-only OWL Micro reasoning view of the same data.
 
 ## Data facts that affect gold queries
