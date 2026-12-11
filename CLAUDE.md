@@ -26,6 +26,7 @@ The comparison is on **executed results scored against gold answers**, not on th
 
 Each entry has `id`, `difficulty`, `topics`, `question`, `answer`, `sql` and `sparql`; `meta.scoring_notes` states the comparison rules. Each answer came from the gold SQL and was returned identically by the gold SPARQL.
 
+- `questions.md` next to it is a readable copy for people; update it whenever the JSON changes.
 - The runner compares rows in order, ignores column names and column order, and rounds numbers to 2 decimals.
 - A question must ask for every column of its answer, or a correct query is scored wrong.
 - After changing a question or the data mapping, rerun both gold queries: SPARQL raises no error for a misspelled property, it just returns nothing.
