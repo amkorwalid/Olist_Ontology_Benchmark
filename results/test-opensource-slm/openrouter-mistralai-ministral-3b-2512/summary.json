@@ -35,6 +35,38 @@
         "aggregation": 0.0,
         "combined": 0.0
       }
+    },
+    "C": {
+      "questions": 20,
+      "execution_accuracy": 0.1,
+      "valid_query_rate": 0.4,
+      "hallucination_rate": 0.343,
+      "mean_attempts": 1.75,
+      "tokens_in": 154025,
+      "tokens_out": 6205,
+      "mean_seconds": 2.684,
+      "accuracy_by_difficulty": {
+        "direct": 0.0,
+        "join": 0.0,
+        "aggregation": 0.333,
+        "combined": 0.0
+      }
+    },
+    "D": {
+      "questions": 20,
+      "execution_accuracy": 0.2,
+      "valid_query_rate": 0.457,
+      "hallucination_rate": 0.257,
+      "mean_attempts": 1.75,
+      "tokens_in": 136739,
+      "tokens_out": 6026,
+      "mean_seconds": 2.014,
+      "accuracy_by_difficulty": {
+        "direct": 0.5,
+        "join": 0.0,
+        "aggregation": 0.5,
+        "combined": 0.0
+      }
     }
   }
 }
