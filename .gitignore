@@ -14,6 +14,7 @@ results/*
 !results/20261210-134942/
 !results/v2-20261211/
 !results/test-opensource-slm/
+!results/slm-benchmark/
 
 # Third-party repo cloned for condition C
 vendor/*
