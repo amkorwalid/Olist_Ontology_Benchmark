@@ -108,6 +108,9 @@ Gold answers are computed once with hand-written, verified queries and stored wi
 | A. No ontology | Raw PostgreSQL schema | SQL |
 | B. Hand-built ontology | RDF/OWL ontology | SPARQL |
 | C. NVIDIA Auto Ontology | Generated semantic layer | SQL |
+| D. Hand-built ontology + schema | The ontology of B together with the schema of A (added later, to separate the effect of the query language from the effect of the grounding) | SQL |
+| E1. YAML ontology + schema | The same ontology written as YAML with explanatory notes, with the schema of A (added later, to test the writing style) | SQL |
+| E2. YAML ontology | The YAML ontology of E1 alone | SPARQL |
 
 **Controls:** same LLM, temperature 0, same prompt template structure, same question set, same underlying data. Models that accept only their default temperature (`gpt-6-luna`) run at it, and the results say so.
 

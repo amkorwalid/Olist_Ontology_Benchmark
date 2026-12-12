@@ -7,7 +7,8 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).parents[2]
-CONDITIONS = {"A": "A · SQL", "B": "B · SPARQL"}
+CONDITIONS = {"A": "A · SQL", "B": "B · SPARQL", "C": "C · SQL + Auto Ontology", "D": "D · SQL + our ontology",
+              "E1": "E1 · SQL + YAML ontology", "E2": "E2 · SPARQL + YAML ontology"}
 # Questions where a wrong mark may not be the model's fault, per question set.
 KNOWN_PROBLEMS = {"questions.json": {
     "Q17": "Condition B: Fuseki drops the minus sign when subtracting dates, which shifts this average.",
@@ -56,7 +57,7 @@ def score(answers, levels):
 
 
 def bars(data, value, order, label_format, domain_max=None):
-    """Horizontal bars, one pair (condition A and B) per model, each labelled with its value and question count."""
+    """Horizontal bars, one bar per condition and model, each labelled with its value and question count."""
     top = domain_max or data[value].max() * 1.5
     percent = label_format.endswith("%")
     axis = alt.Axis(format=label_format, values=[0, 0.25, 0.5, 0.75, 1]) if percent else alt.Axis(format="~s")
@@ -66,10 +67,14 @@ def bars(data, value, order, label_format, domain_max=None):
         x=alt.X(f"{value}:Q", title=None, scale=alt.Scale(domain=[0, top]), axis=axis),
         tooltip=["model:N", "condition:N", alt.Tooltip(f"{value}:Q", format=label_format),
                  alt.Tooltip(f"{value}_label:N", title="with question count")])
-    colors = ["#338ced", "#e76624"] if st.context.theme.type == "dark" else ["#257de0", "#f47230"]
+    present = [c for c in CONDITIONS.values() if c in set(data["condition"])]  # an older run has no condition C
+    # six conditions, in the order of CONDITIONS; both sets pass the colour-blind check when each bar keeps its place
+    # beside the others (position and the value labels are the second cue), and orange next to green does not
+    colors = (["#338ced", "#e76624", "#b57edc", "#3cb371", "#d94f9a", "#a89a2a"] if st.context.theme.type == "dark"
+              else ["#257de0", "#f47230", "#8e55c4", "#2e9d5f", "#c2185b", "#8a7300"])
     marks = base.mark_bar(cornerRadiusEnd=4).encode(
         color=alt.Color("condition:N", title=None, legend=alt.Legend(orient="top", labelLimit=200),
-                        scale=alt.Scale(domain=list(CONDITIONS.values()), range=colors)))
+                        scale=alt.Scale(domain=present, range=[colors[list(CONDITIONS.values()).index(c)] for c in present])))
     labels = base.mark_text(align="left", dx=4, fontSize=11,
                             color="#efefef" if st.context.theme.type == "dark" else "#191919"
                             ).encode(text=f"{value}_label:N" if show_counts else alt.Text(f"{value}:Q", format=label_format))
@@ -99,7 +104,7 @@ metrics = pd.DataFrame([{"model": short(model), "condition": CONDITIONS[c], **sc
                         for (model, c), answered in sorted(groups.items())])
 order = metrics.groupby("model")["accuracy"].mean().sort_values(ascending=False).index.tolist()
 
-st.caption("A is the raw schema queried with SQL, B the ontology queried with SPARQL." + (
+st.caption("A is the raw schema queried with SQL, B the ontology queried with SPARQL, C the schema with the semantic layer NVIDIA Auto Ontology generated, queried with SQL, D the schema together with our ontology, queried with SQL, E1 and E2 our ontology rewritten as YAML with notes, queried with SQL (E1, with the schema) and SPARQL (E2)." + (
     f" Official scores: {', '.join(known)} have known scoring problems, explained under “One question” below."
     if known else ""))
 fewest, most = metrics["questions"].min(), metrics["questions"].max()
@@ -148,7 +153,7 @@ for title, key in columns.items():
     if record is None:
         continue
     with st.expander(f"{'✓' if record['correct'] else '✗'} {title} · {record['attempts']} attempt(s)"):
-        st.code(record["query"], language="sql" if record["condition"] == "A" else "sparql")
+        st.code(record["query"], language="sparql" if record["condition"] in ("B", "E2") else "sql")
         if record["error"]:
             st.error(record["error"])
         else:

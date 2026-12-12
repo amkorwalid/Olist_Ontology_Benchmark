@@ -1,0 +1,530 @@
+# Olist ontology, written as YAML with notes.
+#
+# The data below (everything that is not a "#" line) holds exactly the classes, properties, domains and ranges of the
+# ontology. Names that start with ex: are its terms; a name such as ex:orderStatus is the whole name, prefix included.
+# The "#" lines are notes added to help you read it:
+#   - a sentence says what the term means;
+#   - "sql:" says which table and column of the relational copy of the same data hold it. Use it only if you are
+#     asked for SQL; the ontology itself does not depend on it.
+# The values written in the notes come from the data, so use them exactly (for example the spelling of a status).
+
+prefixes:
+  ex: http://example.org/olist#
+  owl: http://www.w3.org/2002/07/owl#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  xsd: http://www.w3.org/2001/XMLSchema#
+
+ontology:
+  iri: http://example.org/olist
+  label: "Olist marketing and e-commerce ontology"
+  comment: "Leads become closed deals, deals create sellers, sellers fulfil order items in customer orders."
+
+# ---------- Classes ----------
+classes:
+  # A marketing qualified lead: a business that asked to sell on Olist. One Lead per row.
+  # sql: marketing_qualified_leads (key mql_id)
+  ex:Lead:
+    label: "Lead"
+    comment: "A marketing qualified lead (MQL): a prospective seller who first contacted Olist."
+    disjoint_with: ex:Seller
+
+  # A lead that was won. One Deal per row; it has the same mql_id as the Lead it came from.
+  # sql: closed_deals (key mql_id)
+  ex:Deal:
+    label: "Deal"
+    comment: "A closed (won) deal: a lead that was converted into a seller relationship."
+
+  # Marketing channel of a lead: direct_traffic, display, email, organic_search, other, other_publicities, paid_search, referral, social or unknown. In SQL it is only a text column.
+  # sql: marketing_qualified_leads.origin
+  ex:LeadOrigin:
+    label: "Lead origin"
+    comment: "Marketing channel the lead came from (organic search, paid search, social, ...). The origin's name is its rdfs:label."
+
+  # The landing page a lead came through (about 500 different pages). In SQL it is only a text column.
+  # sql: marketing_qualified_leads.landing_page_id
+  ex:LandingPage:
+    label: "Landing page"
+
+  # The segment the seller declared when the deal closed (33 different ones, such as home_decor). In SQL it is only a text column.
+  # sql: closed_deals.business_segment
+  ex:BusinessSegment:
+    label: "Business segment"
+    comment: "Seller's declared segment, e.g. home decor, health beauty. The segment's name is its rdfs:label."
+
+  # reseller, manufacturer or other. In SQL it is only a text column.
+  # sql: closed_deals.business_type
+  ex:BusinessType:
+    label: "Business type"
+    comment: "Reseller, manufacturer or other. The type's name is its rdfs:label."
+
+  # A seller on the marketplace.
+  # sql: sellers (key seller_id)
+  ex:Seller:
+    label: "Seller"
+
+  # One row of customers. customer_id is issued per order; customer_unique_id identifies the person.
+  # sql: customers (key customer_id)
+  ex:Customer:
+    label: "Customer"
+
+  # A product that can be sold.
+  # sql: products (key product_id)
+  ex:Product:
+    label: "Product"
+
+  # A product category. The label is the Portuguese name, englishName its translation. In SQL the name is the text column products.product_category_name and the translation is in product_category_name_translation.
+  # sql: products.product_category_name, product_category_name_translation.product_category_name, product_category_name_translation.product_category_name_english
+  ex:ProductCategory:
+    label: "Product category"
+
+  # A customer order. An order has one or more items.
+  # sql: orders (key order_id)
+  ex:Order:
+    label: "Order"
+
+  # One line of an order. Its price is the price of that item.
+  # sql: order_items (key order_id + order_item_id)
+  ex:OrderItem:
+    label: "Order item"
+    comment: "One line of an order: one product from one seller at a price and freight value."
+
+  # The review a customer left for an order.
+  # sql: order_reviews (key review_id + order_id)
+  ex:Review:
+    label: "Review"
+
+  # One payment of an order; an order paid in parts has several.
+  # sql: order_payments (key order_id + payment_sequential)
+  ex:Payment:
+    label: "Payment"
+    comment: "One payment record of an order. An order can be paid in several parts."
+
+  # A zip code prefix, the first five digits of a Brazilian zip code. In SQL it is only a text column in three tables, and customers or sellers are in the same area when the values are equal.
+  # sql: customers.customer_zip_code_prefix, sellers.seller_zip_code_prefix, geolocation.geolocation_zip_code_prefix
+  ex:ZipArea:
+    label: "Zip area"
+    comment: "The area sharing a zip code prefix (first five digits)."
+
+  # One coordinate record. One row of geolocation, which has no key column.
+  # sql: geolocation
+  ex:GeoPoint:
+    label: "Geo point"
+    comment: "One coordinate record within a zip area. An area usually has many."
+
+
+# ---------- Object properties: they link two things ----------
+object_properties:
+  # The channel the lead came from.
+  # sql: marketing_qualified_leads.origin
+  ex:hasOrigin:
+    domain: ex:Lead
+    range: ex:LeadOrigin
+
+  # The landing page the lead came through.
+  # sql: marketing_qualified_leads.landing_page_id
+  ex:arrivedVia:
+    domain: ex:Lead
+    range: ex:LandingPage
+
+  # From a deal to its lead.
+  # sql: closed_deals.mql_id = marketing_qualified_leads.mql_id
+  ex:derivedFrom:
+    label: "derived from"
+    comment: "The lead a deal was won from."
+    domain: ex:Deal
+    range: ex:Lead
+    inverse_of: ex:convertedTo
+
+  # From a lead to its deal, if it was won.
+  # sql: marketing_qualified_leads.mql_id = closed_deals.mql_id
+  ex:convertedTo:
+    domain: ex:Lead
+    range: ex:Deal
+
+  # From a deal to the seller account it created.
+  # sql: closed_deals.seller_id = sellers.seller_id
+  ex:producesSeller:
+    comment: "The seller account a deal resulted in."
+    domain: ex:Deal
+    range: ex:Seller
+
+  # The segment declared for the deal.
+  # sql: closed_deals.business_segment
+  ex:hasBusinessSegment:
+    domain: ex:Deal
+    range: ex:BusinessSegment
+
+  # The business type declared for the deal.
+  # sql: closed_deals.business_type
+  ex:hasBusinessType:
+    domain: ex:Deal
+    range: ex:BusinessType
+
+  # Seller to a product it has sold, so it is true only if some order item links them.
+  # sql: order_items.seller_id, order_items.product_id
+  ex:sells:
+    comment: "Seller has sold this product (derived from order items)."
+    domain: ex:Seller
+    range: ex:Product
+
+  # The category of a product.
+  # sql: products.product_category_name
+  ex:belongsToCategory:
+    domain: ex:Product
+    range: ex:ProductCategory
+
+  # From an order to the customer record that placed it.
+  # sql: orders.customer_id = customers.customer_id
+  ex:placedBy:
+    domain: ex:Order
+    range: ex:Customer
+
+  # From an order to its items.
+  # sql: order_items.order_id = orders.order_id
+  ex:containsItem:
+    domain: ex:Order
+    range: ex:OrderItem
+
+  # The product of an order item.
+  # sql: order_items.product_id = products.product_id
+  ex:ofProduct:
+    domain: ex:OrderItem
+    range: ex:Product
+
+  # The seller that sold an order item.
+  # sql: order_items.seller_id = sellers.seller_id
+  ex:soldBy:
+    domain: ex:OrderItem
+    range: ex:Seller
+
+  # From an order to its reviews.
+  # sql: order_reviews.order_id = orders.order_id
+  ex:hasReview:
+    domain: ex:Order
+    range: ex:Review
+
+  # From an order to its payments.
+  # sql: order_payments.order_id = orders.order_id
+  ex:hasPayment:
+    domain: ex:Order
+    range: ex:Payment
+
+  # The zip area of a customer or seller.
+  # sql: customers.customer_zip_code_prefix, sellers.seller_zip_code_prefix
+  ex:locatedIn:
+    comment: "The zip area of a customer or a seller."
+    range: ex:ZipArea
+
+  # The zip area of a coordinate record.
+  # sql: geolocation.geolocation_zip_code_prefix
+  ex:inZipArea:
+    domain: ex:GeoPoint
+    range: ex:ZipArea
+
+
+# ---------- Datatype properties: they hold a value (text, number, date, true or false) ----------
+datatype_properties:
+  # The day the lead first got in touch.
+  # sql: marketing_qualified_leads.first_contact_date
+  ex:firstContactDate:
+    domain: ex:Lead
+    range: xsd:date
+    functional: true
+
+  # The date and time the deal was won.
+  # sql: closed_deals.won_date
+  ex:wonDate:
+    domain: ex:Deal
+    range: xsd:dateTime
+    functional: true
+
+  # industry, offline, online_beginner, online_big, online_medium, online_small, online_top or other.
+  # sql: closed_deals.lead_type
+  ex:leadType:
+    domain: ex:Deal
+    range: xsd:string
+
+  # Behaviour label of the lead: cat, eagle, shark or wolf; a few rows hold two, such as 'cat, wolf'.
+  # sql: closed_deals.lead_behaviour_profile
+  ex:leadBehaviourProfile:
+    domain: ex:Deal
+    range: xsd:string
+
+  # True when the seller declared that it has a registered company.
+  # sql: closed_deals.has_company
+  ex:hasCompany:
+    domain: ex:Deal
+    range: xsd:boolean
+
+  # True when the seller declared that its products have a GTIN barcode.
+  # sql: closed_deals.has_gtin
+  ex:hasGtin:
+    domain: ex:Deal
+    range: xsd:boolean
+
+  # Declared stock band, as text: 1-5, 5-20, 20-50, 50-200, 200+ or unknown.
+  # sql: closed_deals.average_stock
+  ex:averageStock:
+    domain: ex:Deal
+    range: xsd:string
+
+  # Number of products the seller said it has.
+  # sql: closed_deals.declared_product_catalog_size
+  ex:declaredProductCatalogSize:
+    domain: ex:Deal
+    range: xsd:decimal
+
+  # Monthly revenue the seller said it has, in Brazilian reais (BRL).
+  # sql: closed_deals.declared_monthly_revenue
+  ex:declaredMonthlyRevenue:
+    domain: ex:Deal
+    range: xsd:decimal
+
+  # Identifier of the sales development rep.
+  # sql: closed_deals.sdr_id
+  ex:sdrId:
+    comment: "Sales development rep who qualified the lead."
+    domain: ex:Deal
+    range: xsd:string
+
+  # Identifier of the sales rep.
+  # sql: closed_deals.sr_id
+  ex:srId:
+    comment: "Sales rep who closed the deal."
+    domain: ex:Deal
+    range: xsd:string
+
+  # First five digits of the seller's zip code, as text.
+  # sql: sellers.seller_zip_code_prefix
+  ex:sellerZipCodePrefix:
+    domain: ex:Seller
+
+  # City of the seller as text, mostly lower case without accents, for example sao paulo.
+  # sql: sellers.seller_city
+  ex:sellerCity:
+    domain: ex:Seller
+    range: xsd:string
+
+  # Two-letter Brazilian state code of the seller, such as SP.
+  # sql: sellers.seller_state
+  ex:sellerState:
+    domain: ex:Seller
+    range: xsd:string
+
+  # Identifier of the person.
+  # sql: customers.customer_unique_id
+  ex:customerUniqueId:
+    comment: "Stable person identifier. customer_id is per order, so one person can have several Customer nodes."
+    domain: ex:Customer
+    range: xsd:string
+
+  # First five digits of the customer's zip code, as text.
+  # sql: customers.customer_zip_code_prefix
+  ex:customerZipCodePrefix:
+    domain: ex:Customer
+
+  # City of the customer as text, mostly lower case without accents, for example sao paulo.
+  # sql: customers.customer_city
+  ex:customerCity:
+    domain: ex:Customer
+    range: xsd:string
+
+  # Two-letter Brazilian state code of the customer, such as SP.
+  # sql: customers.customer_state
+  ex:customerState:
+    domain: ex:Customer
+    range: xsd:string
+
+  # Number of characters in the product name.
+  # sql: products.product_name_length
+  ex:productNameLength:
+    domain: ex:Product
+    range: xsd:integer
+
+  # Number of characters in the product description.
+  # sql: products.product_description_length
+  ex:productDescriptionLength:
+    domain: ex:Product
+    range: xsd:integer
+
+  # Number of photos of the product.
+  # sql: products.product_photos_qty
+  ex:productPhotosQty:
+    domain: ex:Product
+    range: xsd:integer
+
+  # Weight in grams.
+  # sql: products.product_weight_g
+  ex:productWeightG:
+    domain: ex:Product
+    range: xsd:integer
+
+  # Length in centimetres.
+  # sql: products.product_length_cm
+  ex:productLengthCm:
+    domain: ex:Product
+    range: xsd:integer
+
+  # Height in centimetres.
+  # sql: products.product_height_cm
+  ex:productHeightCm:
+    domain: ex:Product
+    range: xsd:integer
+
+  # Width in centimetres.
+  # sql: products.product_width_cm
+  ex:productWidthCm:
+    domain: ex:Product
+    range: xsd:integer
+
+  # The English name of the category.
+  # sql: product_category_name_translation.product_category_name_english
+  ex:englishName:
+    domain: ex:ProductCategory
+    range: xsd:string
+    functional: true
+
+  # approved, canceled, created, delivered, invoiced, processing, shipped or unavailable.
+  # sql: orders.order_status
+  ex:orderStatus:
+    domain: ex:Order
+    range: xsd:string
+    functional: true
+
+  # When the customer placed the order.
+  # sql: orders.order_purchase_timestamp
+  ex:orderPurchaseTimestamp:
+    domain: ex:Order
+    range: xsd:dateTime
+
+  # When the payment was approved.
+  # sql: orders.order_approved_at
+  ex:orderApprovedAt:
+    domain: ex:Order
+    range: xsd:dateTime
+
+  # When the order was handed to the carrier.
+  # sql: orders.order_delivered_carrier_date
+  ex:orderDeliveredCarrierDate:
+    domain: ex:Order
+    range: xsd:dateTime
+
+  # When the customer received the order.
+  # sql: orders.order_delivered_customer_date
+  ex:orderDeliveredCustomerDate:
+    domain: ex:Order
+    range: xsd:dateTime
+
+  # The delivery date promised to the customer.
+  # sql: orders.order_estimated_delivery_date
+  ex:orderEstimatedDeliveryDate:
+    domain: ex:Order
+    range: xsd:dateTime
+
+  # The last moment the seller may hand the item to the carrier.
+  # sql: order_items.shipping_limit_date
+  ex:shippingLimitDate:
+    domain: ex:OrderItem
+    range: xsd:dateTime
+
+  # Price of the item in Brazilian reais (BRL), without freight.
+  # sql: order_items.price
+  ex:price:
+    domain: ex:OrderItem
+    range: xsd:decimal
+    functional: true
+
+  # Shipping cost charged for the item, in BRL.
+  # sql: order_items.freight_value
+  ex:freightValue:
+    domain: ex:OrderItem
+    range: xsd:decimal
+    functional: true
+
+  # Rating from 1 (worst) to 5 (best).
+  # sql: order_reviews.review_score
+  ex:reviewScore:
+    domain: ex:Review
+    range: xsd:integer
+    functional: true
+
+  # Title of the written review; often empty.
+  # sql: order_reviews.review_comment_title
+  ex:reviewCommentTitle:
+    domain: ex:Review
+    range: xsd:string
+
+  # Text of the written review; often empty.
+  # sql: order_reviews.review_comment_message
+  ex:reviewCommentMessage:
+    domain: ex:Review
+    range: xsd:string
+
+  # When the review survey was sent.
+  # sql: order_reviews.review_creation_date
+  ex:reviewCreationDate:
+    domain: ex:Review
+    range: xsd:dateTime
+
+  # When the review was answered.
+  # sql: order_reviews.review_answer_timestamp
+  ex:reviewAnswerTimestamp:
+    domain: ex:Review
+    range: xsd:dateTime
+
+  # Position of the payment within its order: 1, 2, 3 ...
+  # sql: order_payments.payment_sequential
+  ex:paymentSequential:
+    domain: ex:Payment
+    range: xsd:integer
+
+  # boleto, credit_card, debit_card, voucher or not_defined.
+  # sql: order_payments.payment_type
+  ex:paymentType:
+    comment: "credit_card, boleto, voucher, debit_card or not_defined."
+    domain: ex:Payment
+    range: xsd:string
+
+  # Number of instalments, from 0 to 24.
+  # sql: order_payments.payment_installments
+  ex:paymentInstallments:
+    domain: ex:Payment
+    range: xsd:integer
+
+  # Amount of this payment in BRL.
+  # sql: order_payments.payment_value
+  ex:paymentValue:
+    domain: ex:Payment
+    range: xsd:decimal
+    functional: true
+
+  # The five-digit prefix, as text.
+  # sql: geolocation.geolocation_zip_code_prefix
+  ex:zipCodePrefix:
+    domain: ex:ZipArea
+    range: xsd:string
+    functional: true
+
+  # Latitude in degrees.
+  # sql: geolocation.geolocation_lat
+  ex:latitude:
+    domain: ex:GeoPoint
+    range: xsd:double
+
+  # Longitude in degrees.
+  # sql: geolocation.geolocation_lng
+  ex:longitude:
+    domain: ex:GeoPoint
+    range: xsd:double
+
+  # City name of the coordinate record.
+  # sql: geolocation.geolocation_city
+  ex:geoCity:
+    domain: ex:GeoPoint
+    range: xsd:string
+
+  # Two-letter state code of the coordinate record.
+  # sql: geolocation.geolocation_state
+  ex:geoState:
+    domain: ex:GeoPoint
+    range: xsd:string
