@@ -1,0 +1,1361 @@
+data_layer:
+  databases:
+  - id: 28d945e3-ac7c-4b7c-b23b-679dac920c11
+    dialect: postgres
+    schemas:
+    - id: 350b43e6-558c-4636-9c32-b89c7d429725
+      name: olist
+      database_name: olist
+      tables:
+      - id: bae32744-a5b5-481e-b855-40623b9eb1ac
+        name: closed_deals
+        description: ''
+        pk:
+        - mql_id
+        type: base table
+        columns:
+        - id: 359a6878-5766-4b56-bace-e36e75c15412
+          name: mql_id
+          description: ''
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 48b8f920-9b73-476b-a39a-5eea726f1e79
+          name: seller_id
+          description: The `seller_id` column stores unique text-based identifiers
+            for sellers, as evidenced by its text data type and sample values such
+            as `2c43fb513632d29b3b58df74816f1b06`.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 14010a6b-830d-4d05-aae9-d7b446331ce0
+          name: sdr_id
+          description: Column sdr_id stores text-valued unique identifiers for table
+            records.
+          type: text
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+        - id: 49c86f52-e0e6-4da0-a34a-5d2d14d7985a
+          name: sr_id
+          description: Column sr_id stores text-valued unique identifiers for table
+            records.
+          type: text
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+        - id: 04be126b-ebfe-490a-bca1-3acbfcb23a09
+          name: won_date
+          description: won_date records the precise timestamp when a deal is closed,
+            stored as a timestamp without time zone to capture moment-of-victory timing.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+        - id: 7028785e-f3aa-4c0b-a674-e318df787329
+          name: business_segment
+          description: business_segment tags each record with a textual industry vertical
+            (e.g., home_decor, health_beauty) to classify the company's primary market
+            focus.
+          type: text
+          sample_values:
+          - home_decor
+          - health_beauty
+          - car_accessories
+          - household_utilities
+          is_nullable: true
+          is_unique: false
+        - id: e0a76c74-e729-4f28-aef2-111ebca9c5bb
+          name: lead_type
+          description: lead_type classifies the origin and scale of a prospect using
+            source labels like online_medium, industry, or offline, reflecting lead
+            acquisition channels.
+          type: text
+          sample_values:
+          - online_medium
+          - online_big
+          - industry
+          - offline
+          - online_small
+          is_nullable: true
+          is_unique: false
+        - id: 7a153700-1945-41ae-991a-2af5d177c387
+          name: lead_behaviour_profile
+          description: lead_behaviour_profile assigns a persona label (e.g., wolf,
+            shark, eagle) to model the typical engagement or decision style observed
+            for each lead.
+          type: text
+          sample_values:
+          - cat
+          - eagle
+          - wolf
+          - shark
+          - cat, wolf
+          is_nullable: true
+          is_unique: false
+        - id: 2108b3b9-139a-4846-bb19-3d29c34ff259
+          name: has_company
+          description: has_company is a boolean flag indicating whether the entity
+            is a registered company, with True or False reflecting corporate structure
+            status.
+          type: boolean
+          sample_values:
+          - true
+          - false
+          is_nullable: true
+          is_unique: false
+        - id: e9ae0678-85e8-4ba4-aba8-2a25c90f2032
+          name: has_gtin
+          description: has_gtin is a boolean marker showing whether the product carries
+            a Global Trade Item Number, True if present for identification and compliance.
+          type: boolean
+          sample_values:
+          - true
+          - false
+          is_nullable: true
+          is_unique: false
+        - id: 1c3f9f4f-2f26-40eb-a997-0ae19fe6b981
+          name: average_stock
+          description: average_stock stores the typical inventory range as textual
+            bands (e.g., 5-20, 200+) to simplify stock level reporting and categorization.
+          type: text
+          sample_values:
+          - 5-20
+          - 50-200
+          - 1-5
+          - 20-50
+          - 200+
+          is_nullable: true
+          is_unique: false
+        - id: 2564fef0-416b-4919-a604-c5f52105efa2
+          name: business_type
+          description: business_type labels the entity's role in the supply chain
+            as reseller, manufacturer, or other, defining its operational model.
+          type: text
+          sample_values:
+          - reseller
+          - manufacturer
+          - other
+          is_nullable: true
+          is_unique: false
+        - id: 9e3f17b5-b900-4e78-8287-bfba3054e03f
+          name: declared_product_catalog_size
+          description: declared_product_catalog_size is a numeric count of the total
+            distinct products in a company's catalog, reflecting catalog breadth.
+          type: numeric
+          sample_values:
+          - 100
+          - 50
+          - 300
+          - 400
+          - 20
+          is_nullable: true
+          is_unique: false
+        - id: 4c892e7e-e643-439c-bbbe-4ff535ed0e05
+          name: declared_monthly_revenue
+          description: declared_monthly_revenue records the company's reported monthly
+            revenue in numeric units (e.g., 0, 100000) to quantify financial scale.
+          type: numeric
+          sample_values:
+          - 0
+          - 100000
+          - 20000
+          - 30000
+          - 10000
+          is_nullable: true
+          is_unique: false
+      - id: 91253d32-e2de-4476-8187-b0ed1d5ccb84
+        name: customers
+        description: ''
+        pk:
+        - customer_id
+        type: base table
+        columns:
+        - id: 5cbe698a-4dd8-4b50-8afe-1d34ccc2cb4b
+          name: customer_id
+          description: customer_id is a text-based unique identifier used to distinctly
+            recognize each customer, as evidenced by alphanumeric samples like 06b8999e2fba1a1fbc88172c00ba8bc7.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 0da9aa42-2780-4f7b-a9f5-87f043d33499
+          name: customer_unique_id
+          description: customer_unique_id is a text field serving as a distinct customer
+            identifier, with samples such as b6c083700ca8c135ba9f0f132930d4e8 representing
+            individual records.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: cbef9b02-998f-4229-8ffa-ecea26447ae6
+          name: customer_zip_code_prefix
+          description: customer_zip_code_prefix is a text column storing postal code
+            prefixes that indicate the customer's geographic region, exemplified by
+            values like 22440 and 38408.
+          type: text
+          sample_values:
+          - '22440'
+          - '38408'
+          - '37500'
+          - '35160'
+          - '24220'
+          is_nullable: true
+          is_unique: false
+        - id: e349d2c1-9b78-4338-bcf6-df301ba48b22
+          name: customer_city
+          description: customer_city is a text field capturing the city of the customer's
+            residence, with samples including sao paulo, rio de janeiro, and belo
+            horizonte.
+          type: text
+          sample_values:
+          - sao paulo
+          - rio de janeiro
+          - belo horizonte
+          - brasilia
+          - porto alegre
+          is_nullable: true
+          is_unique: false
+        - id: 096269b2-f346-4683-a0ba-49c37d0f5b97
+          name: customer_state
+          description: customer_state is a character field holding the two-letter
+            abbreviation of the customer's Brazilian state, as shown by samples SP,
+            RJ, and MG.
+          type: character
+          sample_values:
+          - SP
+          - RJ
+          - MG
+          - RS
+          - PR
+          is_nullable: true
+          is_unique: false
+      - id: 739049d5-b24d-48dd-8e43-4ec3904c6319
+        name: geolocation
+        description: ''
+        pk: []
+        type: base table
+        columns:
+        - id: 8f78b95d-e0b8-452b-a85c-094165092e1e
+          name: geolocation_zip_code_prefix
+          description: Text column representing a Brazilian postal code prefix used
+            for geographic segmentation, with sample values 01050, 01046, 01014, 01032,
+            01042.
+          type: text
+          sample_values:
+          - '01050'
+          - '01046'
+          - '01014'
+          - '01032'
+          - '01042'
+          is_nullable: true
+          is_unique: false
+        - id: f1d3655a-fa8d-47c2-ae85-06d22548d174
+          name: geolocation_lat
+          description: Double precision column storing latitude coordinates for geolocation,
+            with sample values around -23.54 indicating southern hemisphere positions
+            in Brazil.
+          type: double precision
+          sample_values:
+          - -23.545187340816042
+          - -23.546704599774962
+          - -23.55001091199737
+          - -23.544873598101518
+          - -23.546774768769353
+          is_nullable: true
+          is_unique: false
+        - id: 93355e98-0a05-4726-8d4c-cab20220b36d
+          name: geolocation_lng
+          description: Double precision column storing longitude coordinates for geolocation,
+            with sample values around -46.63 indicating western positions in Brazil.
+          type: double precision
+          sample_values:
+          - -46.63785524104107
+          - -46.64033633250615
+          - -46.63116636914989
+          - -46.64030309449483
+          - -46.64251431141433
+          is_nullable: true
+          is_unique: false
+        - id: 9dbca98e-94c2-4738-9bb0-934d7a4284d3
+          name: geolocation_city
+          description: "Text column capturing city names associated with geolocation\
+            \ records, with sample values sao paulo and s\xE3o paulo."
+          type: text
+          sample_values:
+          - sao paulo
+          - "s\xE3o paulo"
+          is_nullable: true
+          is_unique: false
+        - id: a35af5a1-11ad-4fd3-93e6-a4ae289f328b
+          name: geolocation_state
+          description: "Character column storing the state abbreviation for geolocation,\
+            \ with sample value SP representing S\xE3o Paulo state."
+          type: character
+          sample_values:
+          - SP
+          is_nullable: true
+          is_unique: false
+      - id: 49957458-65eb-4506-8aee-8249b7e8bbba
+        name: marketing_qualified_leads
+        description: ''
+        pk:
+        - mql_id
+        type: base table
+        columns:
+        - id: 01f50533-5c06-4d1d-9018-64afd1ac0190
+          name: mql_id
+          description: The `mql_id` column stores unique textual identifiers for Marketing
+            Qualified Leads, using UUID-like strings to distinguish individual prospect
+            records in the database.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 00961617-9922-4358-8b99-fc621ff6402f
+          name: first_contact_date
+          description: The `first_contact_date` column records the calendar date of
+            a lead's initial interaction, marking the entry point into the sales funnel.
+          type: date
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+        - id: a63b8c32-a5c1-42d8-980e-4a2f521fd67b
+          name: landing_page_id
+          description: landing_page_id is a text field that stores the unique identifier
+            for each landing page.
+          type: text
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+        - id: bf7aa734-dd66-4712-bfdc-e7a5520166a2
+          name: origin
+          description: The `origin` column captures the source channel through which
+            a lead first arrived, such as organic search, paid search, social, direct
+            traffic, or unknown referrals.
+          type: text
+          sample_values:
+          - organic_search
+          - paid_search
+          - social
+          - unknown
+          - direct_traffic
+          is_nullable: true
+          is_unique: false
+      - id: 4b52d4c8-cae8-461f-9011-f3544f992447
+        name: order_items
+        description: ''
+        pk:
+        - order_id
+        - order_item_id
+        type: base table
+        columns:
+        - id: 3fdb177a-68b6-4f86-a7c0-832636fc9151
+          name: order_id
+          description: ''
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: e5b11a09-81a8-49ff-8090-0bca1ceb0e17
+          name: order_item_id
+          description: represents a unique integer identifier for each item within
+            an order, as evidenced by sequential sample values 1 through 5.
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          is_nullable: false
+          is_unique: false
+        - id: 5ebe6a63-8874-4b77-b51a-04e417e9d74b
+          name: product_id
+          description: ''
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 555e500c-3489-4071-93d2-2fc5bb8ea411
+          name: seller_id
+          description: ''
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 6e9db90f-d583-44c1-b1a1-bce74d091b3b
+          name: shipping_limit_date
+          description: represents a timestamp without time zone indicating the shipping
+            deadline, as no sample values were provided.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+        - id: 130cd7a3-d12b-404f-a1da-9c09ba00f877
+          name: price
+          description: represents the unit price of an order item in numeric form,
+            as evidenced by sample values such as 59.9, 99.9, and 49.9.
+          type: numeric
+          sample_values:
+          - 59.9
+          - 99.9
+          - 49.9
+          - 49
+          - 29.99
+          is_nullable: true
+          is_unique: false
+        - id: 74113a6b-277b-4ee2-a701-28c6a95f3f14
+          name: freight_value
+          description: represents the numeric freight cost associated with an order
+            item, as evidenced by sample values such as 15.1, 11.85, and 7.78.
+          type: numeric
+          sample_values:
+          - 15.1
+          - 11.85
+          - 14.1
+          - 7.78
+          - 7.39
+          is_nullable: true
+          is_unique: false
+      - id: 80389ad9-dbd2-4990-b2ab-e798a6a08f1a
+        name: order_payments
+        description: ''
+        pk:
+        - order_id
+        - payment_sequential
+        type: base table
+        columns:
+        - id: 8e106405-e0b4-49aa-abe1-d918828db4b8
+          name: order_id
+          description: ''
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 36c90198-5bb1-4736-a8a7-32c75eb71742
+          name: payment_sequential
+          description: payment_sequential is an integer column recording the sequential
+            position of a payment within a series, with sample values 1, 2, 3, 4,
+            and 5 indicating the order of payment occurrences.
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 5
+          - 3
+          - 4
+          is_nullable: false
+          is_unique: false
+        - id: 76674445-921c-44ad-b4d6-091188f7a08e
+          name: payment_type
+          description: payment_type is a text field logging the method of payment,
+            with sample values credit_card, boleto, voucher, debit_card, and not_defined
+            capturing the transaction source type.
+          type: text
+          sample_values:
+          - credit_card
+          - boleto
+          - voucher
+          - debit_card
+          - not_defined
+          is_nullable: true
+          is_unique: false
+        - id: 669fabfa-25c9-4408-83c2-a4f2833b7829
+          name: payment_installments
+          description: payment_installments is an integer specifying the number of
+            installments for a payment, with sample values 1, 2, 3, 4, and 10 representing
+            possible split-payment configurations.
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 10
+          is_nullable: true
+          is_unique: false
+        - id: 12fc86f8-c228-4b66-a9f5-b8e3d688a79c
+          name: payment_value
+          description: payment_value is a numeric column storing the monetary amount
+            of each payment, with sample values 50, 73.34, 30, 65.71, and 20 reflecting
+            individual transaction totals.
+          type: numeric
+          sample_values:
+          - 50
+          - 73.34
+          - 30
+          - 65.71
+          - 20
+          is_nullable: true
+          is_unique: false
+      - id: 9dec4ad2-ca90-4a17-9327-82c63417876d
+        name: order_reviews
+        description: ''
+        pk:
+        - review_id
+        - order_id
+        type: base table
+        columns:
+        - id: 935ae6d3-14eb-4f0f-aaa5-d09f17a257cb
+          name: review_id
+          description: review_id uniquely identifies each review using alphanumeric
+            text identifiers, as evidenced by sample values such as f24e1946d658c13928818f1a73b6d899.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 33c0a532-d03b-46b1-a4d0-e1b77d76cf28
+          name: order_id
+          description: ''
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 6bfd9b4a-3529-430d-bc97-3b44b9cfd3cd
+          name: review_score
+          description: review_score records the customer rating as a small integer,
+            with sample values 5, 4, 1, 3, 2 reflecting the 1-to-5 scale.
+          type: smallint
+          sample_values:
+          - 5
+          - 4
+          - 1
+          - 3
+          - 2
+          is_nullable: true
+          is_unique: false
+        - id: d171e4f3-e42b-45f3-b3ea-8cd1da9822f6
+          name: review_comment_title
+          description: review_comment_title holds the short title text for each review
+            comment, stored as a text field.
+          type: text
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+        - id: 84209142-951a-4d20-be17-9c0ef5f2059c
+          name: review_comment_message
+          description: "review_comment_message stores the full customer review text,\
+            \ illustrated by samples like \xD3timo produto, Bom, Recomendo, Excelente,\
+            \ and Excelente produto."
+          type: text
+          sample_values:
+          - "\xD3timo produto"
+          - Bom
+          - Recomendo
+          - Excelente
+          - "Excelente produto.\r\nObrigada"
+          is_nullable: true
+          is_unique: true
+        - id: dcdfc117-1511-4d11-befe-d4569c875a21
+          name: review_creation_date
+          description: review_creation_date captures the exact timestamp when the
+            review was created, stored without timezone information.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+        - id: 55ad2054-0e57-4d4b-84ec-83c9a00e42b4
+          name: review_answer_timestamp
+          description: review_answer_timestamp logs the exact timestamp when a review
+            response was recorded, stored without timezone information.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+      - id: 112f997d-e45e-48b1-806f-51d618adb4f6
+        name: orders
+        description: ''
+        pk:
+        - order_id
+        type: base table
+        columns:
+        - id: 9c34f194-f29d-4f18-90fb-4fa8dff9f182
+          name: order_id
+          description: order_id is a unique textual identifier for each customer order,
+            evidenced by UUID-like sample values such as e481f51cbdc54678b7cc49136f2d6af7.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 01879360-c6d0-4440-a8cc-912345d70f5f
+          name: customer_id
+          description: ''
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: fbc70345-df01-4bd7-9361-b0f168263f66
+          name: order_status
+          description: order_status represents the current fulfillment state of an
+            order, with sample values including delivered, shipped, unavailable, invoiced,
+            and processing.
+          type: text
+          sample_values:
+          - delivered
+          - shipped
+          - unavailable
+          - invoiced
+          - processing
+          is_nullable: false
+          is_unique: false
+        - id: 6d6431b6-dee7-4aab-9e44-594a64709121
+          name: order_purchase_timestamp
+          description: order_purchase_timestamp records the exact date and time when
+            the order was purchased, captured as a timestamp without time zone.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+        - id: e124b325-f6c6-4f6b-a7a2-61dbfa0d8ef5
+          name: order_approved_at
+          description: order_approved_at stores the timestamp when the order was approved
+            for processing, recorded without time zone information.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+        - id: c1765474-189e-4c0f-87a4-37b9a626c07f
+          name: order_delivered_carrier_date
+          description: order_delivered_carrier_date indicates the date when the order
+            was handed over to the carrier for delivery, stored as a timestamp without
+            time zone.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+        - id: 4bf015ac-b208-48ce-9225-309618d2c57a
+          name: order_delivered_customer_date
+          description: order_delivered_customer_date records the date when the order
+            was delivered to the customer, captured as a timestamp without time zone.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+        - id: 98e8d823-c50b-47e4-bc4a-caf143ba003a
+          name: order_estimated_delivery_date
+          description: order_estimated_delivery_date holds the projected delivery
+            date estimated at order placement, stored as a timestamp without time
+            zone.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: false
+      - id: e6e5f037-5996-44ea-aa29-efc9dc03ea95
+        name: product_category_name_translation
+        description: ''
+        pk:
+        - product_category_name
+        type: base table
+        columns:
+        - id: 41123cbd-61bd-4408-9d6d-07ce35c71b67
+          name: product_category_name
+          description: As a text column, product_category_name stores original-language
+            product category names, with sample values including pc_gamer, portateis_cozinha_e_preparadores_de_alimentos,
+            beleza_saude, informatica_acessorios, and automotivo.
+          type: text
+          sample_values:
+          - pc_gamer
+          - beleza_saude
+          - informatica_acessorios
+          - automotivo
+          is_nullable: false
+          is_unique: true
+        - id: d0e6b78e-524f-4d12-9a00-61318fcbabd7
+          name: product_category_name_english
+          description: As a text column, product_category_name_english provides English-translated
+            product category names, mapping sample values such as pc_gamer, portable_kitchen_and_food_preparers,
+            health_beauty, computers_accessories, and auto.
+          type: text
+          sample_values:
+          - pc_gamer
+          - health_beauty
+          - computers_accessories
+          - auto
+          is_nullable: false
+          is_unique: true
+      - id: 62312141-1ed1-404d-b1b8-a256c42c641e
+        name: products
+        description: ''
+        pk:
+        - product_id
+        type: base table
+        columns:
+        - id: 925b9b4c-317f-4701-b335-09390764849a
+          name: product_id
+          description: product_id uniquely identifies products using textual alphanumeric
+            codes such as 1e9e8ef04dbcff4541ed26657ea517e5 and 3aa071139cb16b67ca9e5dea641aaa2f.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 5d1fb40b-e934-455f-b10c-fc68218776b1
+          name: product_category_name
+          description: product_category_name classifies products into textual categories
+            like cama_mesa_banho, esporte_lazer, and beleza_saude.
+          type: text
+          sample_values:
+          - cama_mesa_banho
+          - esporte_lazer
+          - beleza_saude
+          - moveis_decoracao
+          - utilidades_domesticas
+          is_nullable: true
+          is_unique: false
+        - id: e382a81d-c16f-41d3-a8a9-cbbef0514179
+          name: product_name_length
+          description: product_name_length records the character count of product
+            names as integers, with sample values including 52, 55, 58, 59, and 60.
+          type: integer
+          sample_values:
+          - 60
+          - 58
+          - 59
+          - 52
+          - 55
+          is_nullable: true
+          is_unique: false
+        - id: cff6a399-2ea5-4ebe-8ad9-cc2ace2cdc93
+          name: product_description_length
+          description: product_description_length stores the length of product descriptions
+            as integers, with sample values ranging from 198 to 703.
+          type: integer
+          sample_values:
+          - 261
+          - 287
+          - 198
+          - 381
+          - 703
+          is_nullable: true
+          is_unique: false
+        - id: c1bc9c2d-909d-4c8a-96eb-d9a9e5487a6b
+          name: product_photos_qty
+          description: product_photos_qty records the number of product photos per
+            item as integers, with sample values ranging from 1 to 6.
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 6
+          is_nullable: true
+          is_unique: false
+        - id: cb9b298a-5f28-4bf9-8c7a-43940a39c80e
+          name: product_weight_g
+          description: product_weight_g captures product weight in grams as integers,
+            with sample values ranging from 150 to 400.
+          type: integer
+          sample_values:
+          - 200
+          - 300
+          - 150
+          - 400
+          - 250
+          is_nullable: true
+          is_unique: false
+        - id: 0d836c5d-aed9-4015-906c-1912bfd6b192
+          name: product_length_cm
+          description: product_length_cm stores product length in centimeters as integers,
+            with sample values ranging from 16 to 30.
+          type: integer
+          sample_values:
+          - 16
+          - 20
+          - 30
+          - 17
+          - 18
+          is_nullable: true
+          is_unique: false
+        - id: bb0a4b51-2317-4d85-8899-0d70874a98d9
+          name: product_height_cm
+          description: product_height_cm records product height in centimeters as
+            integers, with sample values ranging from 2 to 20.
+          type: integer
+          sample_values:
+          - 10
+          - 20
+          - 11
+          - 2
+          - 12
+          is_nullable: true
+          is_unique: false
+        - id: 516e9365-f8b3-4af0-ad69-5ae7535e31d7
+          name: product_width_cm
+          description: product_width_cm stores product width in centimeters as integers,
+            with sample values ranging from 11 to 30.
+          type: integer
+          sample_values:
+          - 11
+          - 20
+          - 16
+          - 15
+          - 30
+          is_nullable: true
+          is_unique: false
+      - id: 950e307c-626b-44f4-8c2d-83d69d8e4b12
+        name: sellers
+        description: ''
+        pk:
+        - seller_id
+        type: base table
+        columns:
+        - id: 684b3341-dd73-4fa9-9a67-3fdc78a9efd4
+          name: seller_id
+          description: A unique text identifier for each seller in the system.
+          type: text
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 577bb5d7-e003-4acb-97ad-75ac7ba12d38
+          name: seller_zip_code_prefix
+          description: The first five digits of a seller's postal code used for geographic
+            categorization.
+          type: text
+          sample_values:
+          - '14940'
+          - '13660'
+          - '16200'
+          - '01026'
+          - '13481'
+          is_nullable: true
+          is_unique: false
+        - id: 8d6848b2-3ee9-4553-8545-fc2f55c81bfc
+          name: seller_city
+          description: The city where the seller is located, representing their primary
+            business location.
+          type: text
+          sample_values:
+          - sao paulo
+          - curitiba
+          - rio de janeiro
+          - belo horizonte
+          - guarulhos
+          is_nullable: true
+          is_unique: false
+        - id: d9b91f31-2100-4052-a567-34d9010eca6f
+          name: seller_state
+          description: The two-letter state abbreviation indicating the seller's geographic
+            region.
+          type: character
+          sample_values:
+          - SP
+          - PR
+          - MG
+          - SC
+          - RJ
+          is_nullable: true
+          is_unique: false
+  foreign_keys:
+  - source_column_id: 8e106405-e0b4-49aa-abe1-d918828db4b8
+    target_column_id: 9c34f194-f29d-4f18-90fb-4fa8dff9f182
+  - source_column_id: 33c0a532-d03b-46b1-a4d0-e1b77d76cf28
+    target_column_id: 9c34f194-f29d-4f18-90fb-4fa8dff9f182
+  - source_column_id: 555e500c-3489-4071-93d2-2fc5bb8ea411
+    target_column_id: 684b3341-dd73-4fa9-9a67-3fdc78a9efd4
+  - source_column_id: 5ebe6a63-8874-4b77-b51a-04e417e9d74b
+    target_column_id: 925b9b4c-317f-4701-b335-09390764849a
+  - source_column_id: 3fdb177a-68b6-4f86-a7c0-832636fc9151
+    target_column_id: 9c34f194-f29d-4f18-90fb-4fa8dff9f182
+  - source_column_id: 01879360-c6d0-4440-a8cc-912345d70f5f
+    target_column_id: 5cbe698a-4dd8-4b50-8afe-1d34ccc2cb4b
+  - source_column_id: 359a6878-5766-4b56-bace-e36e75c15412
+    target_column_id: 01f50533-5c06-4d1d-9018-64afd1ac0190
+  joins: []
+semantic_layer:
+  terms:
+  - id: 259f25be-50a2-47ee-b271-608040df69d2
+    name: Closed Deal
+    description: A Closed Deal record captures all attributes of a single won sales
+      transaction, including seller, lead source, timing, and company/product details.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - bae32744-a5b5-481e-b855-40623b9eb1ac
+    columns_attributes:
+    - id: 001c30ed-8f7e-4939-9604-4fdc21858ca1
+      name: SR ID
+      description: sr_id uniquely identifies the sales representative who managed
+        the opportunity.
+      column_id: 49c86f52-e0e6-4da0-a34a-5d2d14d7985a
+    - id: 179bd1c0-2a58-444e-8670-55f7c031e1d8
+      name: Business Type
+      description: business_type labels the entity's supply chain role as reseller,
+        manufacturer, or other, defining its operational model.
+      column_id: 2564fef0-416b-4919-a604-c5f52105efa2
+    - id: 26b28481-244b-4cc9-b3b7-b8141dd3b326
+      name: Average Stock
+      description: average_stock stores typical inventory range as textual bands such
+        as 5-20 or 200+ to simplify stock level reporting.
+      column_id: 1c3f9f4f-2f26-40eb-a997-0ae19fe6b981
+    - id: 4c027383-fc9e-488b-af21-af814fec1a3f
+      name: Declared Monthly Revenue
+      description: declared_monthly_revenue records the company's reported monthly
+        revenue in numeric units to quantify financial scale.
+      column_id: 4c892e7e-e643-439c-bbbe-4ff535ed0e05
+    - id: 4e5e2d9f-0511-4496-b0e9-30fdb0136f87
+      name: Has GTIN
+      description: has_gtin is a boolean marker showing whether the product carries
+        a Global Trade Item Number for identification and compliance.
+      column_id: e9ae0678-85e8-4ba4-aba8-2a25c90f2032
+    - id: 62dc0e36-645e-4073-83e6-7ce701077e7f
+      name: Seller ID
+      description: seller_id uniquely identifies the salesperson responsible for closing
+        the deal.
+      column_id: 48b8f920-9b73-476b-a39a-5eea726f1e79
+    - id: 7aad91ad-12fd-4588-a0ee-57f7831bd2ca
+      name: Has Company
+      description: has_company is a boolean flag indicating whether the entity is
+        a registered company, with True or False reflecting corporate structure status.
+      column_id: 2108b3b9-139a-4846-bb19-3d29c34ff259
+    - id: 86a6e18c-7f6f-4641-a2f3-f50eeab703dc
+      name: SDR ID
+      description: sdr_id uniquely identifies the sales development representative
+        who sourced the lead.
+      column_id: 14010a6b-830d-4d05-aae9-d7b446331ce0
+    - id: abb00e6c-4b6a-4a15-836e-8cd63decb017
+      name: Won Date
+      description: won_date records the exact timestamp when the deal was closed,
+        formatted as YYYY-MM-DD HH:MM:SS.
+      column_id: 04be126b-ebfe-490a-bca1-3acbfcb23a09
+    - id: c73d9de6-28b7-43f2-a961-aa3209dc98cb
+      name: Lead Behaviour Profile
+      description: lead_behaviour_profile assigns a persona label such as wolf, shark,
+        or eagle to model typical engagement style.
+      column_id: 7a153700-1945-41ae-991a-2af5d177c387
+    - id: cf803adf-d7fa-4c29-8895-bf66bb76b162
+      name: Lead Type
+      description: lead_type categorizes the prospect's origin and scale using labels
+        like online_medium, industry, or offline.
+      column_id: e0a76c74-e729-4f28-aef2-111ebca9c5bb
+    - id: ddc02096-2dd3-4d36-a534-ce623f4c69a1
+      name: Declared Product Catalog Size
+      description: declared_product_catalog_size is a numeric count of distinct products
+        in a company's catalog, reflecting catalog breadth.
+      column_id: 9e3f17b5-b900-4e78-8287-bfba3054e03f
+    - id: e47717b5-9b51-4dae-b9c3-ad0b25e67094
+      name: Business Segment
+      description: business_segment classifies the company's primary industry vertical,
+        such as home_decor or health_beauty.
+      column_id: 7028785e-f3aa-4c0b-a674-e318df787329
+  - id: 83811f32-4d46-4109-b7a9-ff5ad9cb65b5
+    name: Customer
+    description: This table stores fundamental customer identification and location
+      data for each registered individual or entity.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 91253d32-e2de-4476-8187-b0ed1d5ccb84
+    columns_attributes:
+    - id: 04a058ef-88ad-4514-a88f-e92c74163c8d
+      name: Customer Unique ID
+      description: Functions as a unique text identifier for each customer record.
+      column_id: 0da9aa42-2780-4f7b-a9f5-87f043d33499
+    - id: 1b287ca1-52e6-4d6c-8d93-66d15b311d7d
+      name: Customer City
+      description: A text field recording the city of the customer's residence, provided
+        as a free-text city name like sao paulo.
+      column_id: e349d2c1-9b78-4338-bcf6-df301ba48b22
+    - id: 33c953b0-9682-4af3-8d4d-29c629fa5b12
+      name: Customer ID
+      description: A unique alphanumeric text identifier that distinctly recognizes
+        each customer, linking them to their orders.
+      column_id: 5cbe698a-4dd8-4b50-8afe-1d34ccc2cb4b
+    - id: 52fd6455-e555-48f1-a127-16883347b96b
+      name: Customer State
+      description: A character field storing the two-letter abbreviation of the customer's
+        Brazilian state, such as SP or RJ.
+      column_id: 096269b2-f346-4683-a0ba-49c37d0f5b97
+    - id: b4095249-b146-47a5-8647-cf667059de32
+      name: Customer ZIP Code Prefix
+      description: A text field storing a 5-digit postal code prefix that identifies
+        the customer's geographic region.
+      column_id: cbef9b02-998f-4229-8ffa-ecea26447ae6
+  - id: a1fa7559-9318-478b-9db2-f09bc4c43455
+    name: Geographic Location
+    description: A Brazilian geographic location record capturing city, state, coordinates,
+      and postal code prefix for mapping, segmentation, and analysis.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 739049d5-b24d-48dd-8e43-4ec3904c6319
+    columns_attributes:
+    - id: 1e0c3e9d-d752-4c93-bfa0-5781d239cdaf
+      name: City
+      description: geolocation_city records the city name for the Brazilian geographic
+        location, supporting mapping and segmentation with examples like sao paulo.
+      column_id: 9dbca98e-94c2-4738-9bb0-934d7a4284d3
+    - id: 5ba7ce3e-247a-41b5-9a11-86f4130c55c3
+      name: Latitude
+      description: geolocation_lat records the decimal latitude coordinate for the
+        Brazilian geographic location, indicating southern hemisphere positions with
+        double precision.
+      column_id: f1d3655a-fa8d-47c2-ae85-06d22548d174
+    - id: 74a5131b-9fb4-4ea4-99f8-fb0373b44ece
+      name: Brazilian Postal Code Prefix
+      description: geolocation_zip_code_prefix stores the 5-digit Brazilian postal
+        code prefix, enabling geographic segmentation within the location record.
+      column_id: 8f78b95d-e0b8-452b-a85c-094165092e1e
+    - id: e364d433-96ca-4eef-895a-0e14a49f7720
+      name: Longitude
+      description: geolocation_lng records the decimal longitude coordinate for the
+        Brazilian geographic location, indicating western hemisphere positions with
+        double precision.
+      column_id: 93355e98-0a05-4726-8d4c-cab20220b36d
+    - id: e817a97f-200d-4866-bf35-140041512dbf
+      name: State
+      description: geolocation_state stores the two-letter Brazilian state abbreviation,
+        such as SP, for geographic classification in the location record.
+      column_id: a35af5a1-11ad-4fd3-93e6-a4ae289f328b
+  - id: eea9e22e-5d4a-4f06-8462-d3ed6291411b
+    name: Marketing Qualified Leads
+    description: A Marketing Qualified Lead represents a prospect vetted by marketing
+      as ready for sales engagement, with each row storing its unique identifier,
+      initial contact date, and source channel.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 49957458-65eb-4506-8aee-8249b7e8bbba
+    columns_attributes:
+    - id: 2a2843db-7971-4b3a-83ff-1cab1fe28b11
+      name: Marketing Qualified Lead ID
+      description: 'mql_id: A UUID-like unique identifier for each Marketing Qualified
+        Lead, linking the prospect to potential closed deals.'
+      column_id: 01f50533-5c06-4d1d-9018-64afd1ac0190
+    - id: 2cc5d282-ec64-4dca-85fe-42a8268847ec
+      name: landingPageId
+      description: 'landing_page_id: A unique text identifier for the landing page
+        where a Marketing Qualified Lead first engaged.'
+      column_id: a63b8c32-a5c1-42d8-980e-4a2f521fd67b
+    - id: 41b0d021-1f7c-46f7-b0f2-848a9a1c6ac7
+      name: Lead Source
+      description: 'origin: The source channel through which a lead first arrived,
+        such as organic search, paid search, social, direct traffic, or unknown referrals.'
+      column_id: bf7aa734-dd66-4712-bfdc-e7a5520166a2
+    - id: 8be8acd2-f7e3-4b0c-a5f8-dba100cf3ff4
+      name: First Contact Date
+      description: 'first_contact_date: The calendar date a lead first interacted,
+        recorded in YYYY-MM-DD format, marking sales funnel entry.'
+      column_id: 00961617-9922-4358-8b99-fc621ff6402f
+  - id: 3a59016f-8b73-4d48-9223-a257630bf9f9
+    name: Order
+    description: An Order represents a customer's purchase transaction, capturing
+      all details of a single order record from placement to delivery.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 112f997d-e45e-48b1-806f-51d618adb4f6
+    columns_attributes:
+    - id: 0b004b0f-87ec-4fcb-8f5a-a8e6bb4b27de
+      name: Carrier Delivery Date
+      description: order_delivered_carrier_date records the date an order was handed
+        to the carrier for delivery, formatted as YYYY-MM-DD HH:MM:SS.
+      column_id: c1765474-189e-4c0f-87a4-37b9a626c07f
+    - id: 501512d0-f30f-4c72-a79e-d5d1c80d1804
+      name: Approval Date
+      description: order_approved_at captures the exact date and time an order was
+        approved for processing, formatted as YYYY-MM-DD HH:MM:SS.
+      column_id: e124b325-f6c6-4f6b-a7a2-61dbfa0d8ef5
+    - id: 84c3d65e-8034-473e-a02e-df36a4a747e5
+      name: Purchase Date
+      description: order_purchase_timestamp records the exact date and time a customer
+        purchased an order, formatted as YYYY-MM-DD HH:MM:SS.
+      column_id: 6d6431b6-dee7-4aab-9e44-594a64709121
+    - id: a6023cd8-ffbd-40e3-a736-ec88280b8d9b
+      name: Customer Delivery Date
+      description: order_delivered_customer_date records the date an order was delivered
+        to the customer, formatted as YYYY-MM-DD HH:MM:SS.
+      column_id: 4bf015ac-b208-48ce-9225-309618d2c57a
+    - id: c8257ae9-a595-48de-93dd-fcf9e1f3a948
+      name: Estimated Delivery Date
+      description: order_estimated_delivery_date holds the projected delivery date
+        estimated at order placement, formatted as YYYY-MM-DD HH:MM:SS.
+      column_id: 98e8d823-c50b-47e4-bc4a-caf143ba003a
+    - id: e20caafd-67e0-4a9d-8364-cafbf41ffac2
+      name: Order ID
+      description: order_id uniquely identifies each customer's purchase transaction
+        using a UUID format, and links it to order line items, payments, and reviews.
+      column_id: 9c34f194-f29d-4f18-90fb-4fa8dff9f182
+    - id: e5274c25-2b19-41d8-86b0-122581408924
+      name: Order Status
+      description: order_status indicates the current fulfillment state of a customer
+        purchase, with values such as delivered, shipped, unavailable, invoiced, or
+        processing.
+      column_id: fbc70345-df01-4bd7-9361-b0f168263f66
+  - id: 3b9a52a9-f83a-465e-96d1-d3f12052e727
+    name: Order Item
+    description: An Order Item represents a single line item within an order, capturing
+      the product details, unit price, freight cost, and shipping deadline for one
+      row of an order.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 4b52d4c8-cae8-461f-9011-f3544f992447
+    columns_attributes:
+    - id: 0ea33ef2-7b90-40e1-9cf2-86c72e9705f7
+      name: Freight Value
+      description: Represents the numeric freight cost associated with the order line
+        item.
+      column_id: 74113a6b-277b-4ee2-a701-28c6a95f3f14
+    - id: 632ddce9-25bb-4e3f-ab9f-4bef71b55f9a
+      name: Unit Price
+      description: Denotes the unit price of the order item as a numeric currency
+        value per item.
+      column_id: 130cd7a3-d12b-404f-a1da-9c09ba00f877
+    - id: bb42b1f7-c627-4bab-97b7-6d23a798937b
+      name: Shipping Limit Date
+      description: Specifies the shipping deadline timestamp in YYYY-MM-DD HH:MM:SS
+        format, without time zone.
+      column_id: 6e9db90f-d583-44c1-b1a1-bce74d091b3b
+    - id: ec7ad5d3-61b6-4b3d-9c39-0ff5daf74366
+      name: Order Item ID
+      description: Serves as a unique integer identifier for each order line item,
+        sequentially assigned.
+      column_id: e5b11a09-81a8-49ff-8090-0bca1ceb0e17
+  - id: 5ac5a1b7-add3-4558-8050-a8330837d462
+    name: Order Payment
+    description: A payment record associated with an order, capturing payment details
+      such as amount, method, and installment plan.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 80389ad9-dbd2-4990-b2ab-e798a6a08f1a
+    columns_attributes:
+    - id: 6f1f2fc2-d12e-42b3-a644-4b0936552cf7
+      name: Payment Sequence
+      description: Records the ordinal position of a payment within a series, with
+        integer values 1 through 5 indicating payment sequence order.
+      column_id: 36c90198-5bb1-4736-a8a7-32c75eb71742
+    - id: 7a6a02db-dacb-41e3-ac7c-4a6e73af7cd7
+      name: Payment Installments
+      description: Specifies the number of installments splitting a payment, with
+        integer values 1, 2, 3, 4, or 10 representing possible split-payment configurations.
+      column_id: 669fabfa-25c9-4408-83c2-a4f2833b7829
+    - id: 93c4c242-4614-44cf-8bc0-4dbfd10e487d
+      name: Payment Value
+      description: Stores the monetary amount of each payment transaction, with numeric
+        values such as 50, 73.34, 30, 65.71, or 20 reflecting individual totals.
+      column_id: 12fc86f8-c228-4b66-a9f5-b8e3d688a79c
+    - id: 94dcb80f-c325-4036-8cfd-298afbd54740
+      name: Payment Type
+      description: Logs the payment method used, with text values like credit_card,
+        boleto, voucher, debit_card, or not_defined capturing transaction source type.
+      column_id: 76674445-921c-44ad-b4d6-091188f7a08e
+  - id: ddd164dc-8f7f-4e50-b002-bea8b754cb3c
+    name: Order Review
+    description: Order Review represents a customer's feedback and rating for a specific
+      order, where each row stores the review's identifier, score, title, message,
+      creation timestamp, and any response timestamp.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 9dec4ad2-ca90-4a17-9327-82c63417876d
+    columns_attributes:
+    - id: 3be66d3c-55ef-4f12-965a-dc0b5ccf7f3e
+      name: Review Comment Message
+      description: Contains the full text of the customer's written review feedback.
+      column_id: 84209142-951a-4d20-be17-9c0ef5f2059c
+    - id: 50c2ad1a-e4a8-400f-8a0c-cef7789ceb27
+      name: Review Answer Timestamp
+      description: Records the exact date and time a review response was logged, stored
+        without timezone.
+      column_id: 55ad2054-0e57-4d4b-84ec-83c9a00e42b4
+    - id: 7c415fe5-e25d-4eab-a125-6001a411b8f0
+      name: Review Score
+      description: Records the customer rating as a small integer on a 1-to-5 scale.
+      column_id: 6bfd9b4a-3529-430d-bc97-3b44b9cfd3cd
+    - id: 8b1ec219-67ed-46e0-aad4-29fee54b80fa
+      name: Review ID
+      description: Uniquely identifies each customer review using alphanumeric text
+        identifiers.
+      column_id: 935ae6d3-14eb-4f0f-aaa5-d09f17a257cb
+    - id: d6c993cf-7a32-4861-a31c-2e1b5a850f84
+      name: Review Comment Title
+      description: Stores the concise title summarizing the customer review comment.
+      column_id: d171e4f3-e42b-45f3-b3ea-8cd1da9822f6
+    - id: f5f87503-7c0a-4a5b-8244-32cf37f8eb1f
+      name: Review Creation Date
+      description: Records the exact date and time the review was submitted, stored
+        without timezone.
+      column_id: dcdfc117-1511-4d11-befe-d4569c875a21
+  - id: f2b7328f-b010-4ed0-913c-0cccfb0615ec
+    name: Product
+    description: Product represents an item in a catalog, with each row capturing
+      its unique identifier, physical dimensions, weight, and descriptive attributes.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 62312141-1ed1-404d-b1b8-a256c42c641e
+    columns_attributes:
+    - id: 099ebdcb-7faa-45c2-8f57-ab4b6415d03b
+      name: Product Category Name
+      description: product_category_name classifies each product into a textual category
+        such as cama_mesa_banho or esporte_lazer.
+      column_id: 5d1fb40b-e934-455f-b10c-fc68218776b1
+    - id: 2a0b03cb-2c12-40fc-99b5-4b0018a8c01a
+      name: productWeightG
+      description: product_weight_g captures each product's weight in grams as an
+        integer, with values ranging from 150 to 400.
+      column_id: cb9b298a-5f28-4bf9-8c7a-43940a39c80e
+    - id: 46bd76b5-f751-4d46-bee3-4734cf5ebd59
+      name: Product Photos Quantity
+      description: product_photos_qty records the number of product photos per item
+        as an integer, with values ranging from 1 to 6.
+      column_id: c1bc9c2d-909d-4c8a-96eb-d9a9e5487a6b
+    - id: 4721a023-4dd1-42a7-9b0f-e5699ccf45e9
+      name: Product ID
+      description: product_id uniquely identifies each product using textual alphanumeric
+        codes such as 1e9e8ef04dbcff4541ed26657ea517e5, and identifies the product
+        in every order item.
+      column_id: 925b9b4c-317f-4701-b335-09390764849a
+    - id: 5ba07492-fed1-4294-bd09-3d220cb560ec
+      name: productLengthCm
+      description: product_length_cm stores each product's length in centimeters as
+        an integer, with values ranging from 16 to 30.
+      column_id: 0d836c5d-aed9-4015-906c-1912bfd6b192
+    - id: 742321ed-595c-403c-b1ba-647f452a3ff7
+      name: productWidthCm
+      description: product_width_cm stores each product's width in centimeters as
+        an integer, with values ranging from 11 to 30.
+      column_id: 516e9365-f8b3-4af0-ad69-5ae7535e31d7
+    - id: 8297fd95-0128-4fd5-974f-52bc33d99047
+      name: Product Description Length
+      description: product_description_length stores the character length of each
+        product description as an integer, with values ranging from 198 to 703.
+      column_id: cff6a399-2ea5-4ebe-8ad9-cc2ace2cdc93
+    - id: aab8f687-b396-4eb2-8902-86caa1914532
+      name: Product Name Length
+      description: product_name_length records the character count of each product
+        name as an integer, with values ranging from 52 to 60.
+      column_id: e382a81d-c16f-41d3-a8a9-cbbef0514179
+    - id: b8159874-a285-4ca7-9759-cbf1068ab331
+      name: productHeightCm
+      description: product_height_cm records each product's height in centimeters
+        as an integer, with values ranging from 2 to 20.
+      column_id: bb0a4b51-2317-4d85-8899-0d70874a98d9
+  - id: 0316ae2d-dfd8-41d2-b8aa-e03d01a45766
+    name: Product Category Name Translation
+    description: This table maps product category names from their original language
+      to their English equivalents, with each row representing a single translation
+      pair.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - e6e5f037-5996-44ea-aa29-efc9dc03ea95
+    columns_attributes:
+    - id: d7c361bc-ed73-4d74-9d67-fd2c50509f6d
+      name: Product Category Name
+      description: Stores the original-language product category name, typically formatted
+        as underscore-separated words in the source system.
+      column_id: 41123cbd-61bd-4408-9d6d-07ce35c71b67
+    - id: e93ab320-8c25-40dd-88f8-61a23194d86a
+      name: Product Category Name English
+      description: Provides the English-translated product category name, typically
+        formatted as underscore-separated words.
+      column_id: d0e6b78e-524f-4d12-9a00-61318fcbabd7
+  - id: 55327c09-4f50-4791-9c23-b00417893354
+    name: Seller
+    description: A seller represents an individual or business entity registered in
+      the system, with one row storing their unique identifier and location details.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 950e307c-626b-44f4-8c2d-83d69d8e4b12
+    columns_attributes:
+    - id: 66b6dad0-6045-46f2-8cad-278b14d78a18
+      name: Seller ID
+      description: seller_id is a unique text identifier that distinguishes each registered
+        seller and identifies the seller linked to each order item.
+      column_id: 684b3341-dd73-4fa9-9a67-3fdc78a9efd4
+    - id: 85c37345-d4b4-4ed9-a2cb-acdce3890495
+      name: Zip Code Prefix
+      description: seller_zip_code_prefix captures the first five digits of a registered
+        seller's postal code, enabling geographic categorization and regional analysis.
+      column_id: 577bb5d7-e003-4acb-97ad-75ac7ba12d38
+    - id: dc21753e-fcf8-46a7-819c-bafdbe76b0fb
+      name: State
+      description: seller_state is a two-letter abbreviation representing the registered
+        seller's geographic state region, standardizing regional classification.
+      column_id: d9b91f31-2100-4052-a567-34d9010eca6f
+    - id: de4f7310-17e3-4ea9-85cf-f91d518f51d2
+      name: City
+      description: seller_city records the primary business city where a registered
+        seller is located, reflecting their main location for logistics and reporting.
+      column_id: 8d6848b2-3ee9-4553-8545-fc2f55c81bfc
+  semantic_fks:
+  - column_attribute_id: 33c953b0-9682-4af3-8d4d-29c629fa5b12
+    column_id: 01879360-c6d0-4440-a8cc-912345d70f5f
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: e20caafd-67e0-4a9d-8364-cafbf41ffac2
+    column_id: 33c0a532-d03b-46b1-a4d0-e1b77d76cf28
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 2a2843db-7971-4b3a-83ff-1cab1fe28b11
+    column_id: 359a6878-5766-4b56-bace-e36e75c15412
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: e20caafd-67e0-4a9d-8364-cafbf41ffac2
+    column_id: 3fdb177a-68b6-4f86-a7c0-832636fc9151
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 66b6dad0-6045-46f2-8cad-278b14d78a18
+    column_id: 48b8f920-9b73-476b-a39a-5eea726f1e79
+    use_in_join_paths: true
+    method: null
+    containment: 0.451
+    vector_distance: null
+    join_verified: true
+    rationale: 'Added by hand: closed_deals.seller_id references sellers.seller_id.
+      The database declares no foreign key (462 of 842 deal sellers have no row in
+      sellers), and the compiler found the link in two runs but not in the last. Joining
+      the two columns returns 380 of 842 deals.'
+  - column_attribute_id: 66b6dad0-6045-46f2-8cad-278b14d78a18
+    column_id: 555e500c-3489-4071-93d2-2fc5bb8ea411
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 4721a023-4dd1-42a7-9b0f-e5699ccf45e9
+    column_id: 5ebe6a63-8874-4b77-b51a-04e417e9d74b
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: e20caafd-67e0-4a9d-8364-cafbf41ffac2
+    column_id: 8e106405-e0b4-49aa-abe1-d918828db4b8
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  sql_attributes:
+    manual: []
+    table: []
+    sql: []
+    bridge_table: []
+  custom_analyses: []
+zones: []
