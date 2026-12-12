@@ -67,6 +67,38 @@
         "aggregation": 1.0,
         "combined": 0.0
       }
+    },
+    "E1": {
+      "questions": 20,
+      "execution_accuracy": 0.75,
+      "valid_query_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.0,
+      "tokens_in": 105458,
+      "tokens_out": 30744,
+      "mean_seconds": 16.276,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.667,
+        "aggregation": 1.0,
+        "combined": 0.5
+      }
+    },
+    "E2": {
+      "questions": 20,
+      "execution_accuracy": 0.55,
+      "valid_query_rate": 0.826,
+      "hallucination_rate": 0.0,
+      "mean_attempts": 1.15,
+      "tokens_in": 105330,
+      "tokens_out": 50123,
+      "mean_seconds": 26.474,
+      "accuracy_by_difficulty": {
+        "direct": 1.0,
+        "join": 0.5,
+        "aggregation": 0.833,
+        "combined": 0.167
+      }
     }
   }
 }
