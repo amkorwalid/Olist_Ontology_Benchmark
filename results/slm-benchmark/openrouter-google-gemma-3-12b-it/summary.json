@@ -1,0 +1,72 @@
+{
+  "provider": "openrouter",
+  "model": "google/gemma-3-12b-it",
+  "temperature": 0.0,
+  "questions_file": "questions_v2.json",
+  "conditions": {
+    "A": {
+      "questions": 100,
+      "execution_accuracy": 0.44,
+      "valid_query_rate": 0.709,
+      "hallucination_rate": 0.119,
+      "mean_attempts": 1.34,
+      "tokens_in": 143838,
+      "tokens_out": 17918,
+      "mean_seconds": 5.17,
+      "accuracy_by_difficulty": {
+        "direct": 0.9,
+        "join": 0.467,
+        "aggregation": 0.533,
+        "combined": 0.167
+      }
+    },
+    "C": {
+      "questions": 100,
+      "execution_accuracy": 0.41,
+      "valid_query_rate": 0.726,
+      "hallucination_rate": 0.104,
+      "mean_attempts": 1.35,
+      "tokens_in": 609746,
+      "tokens_out": 17464,
+      "mean_seconds": 3.426,
+      "accuracy_by_difficulty": {
+        "direct": 0.8,
+        "join": 0.533,
+        "aggregation": 0.467,
+        "combined": 0.1
+      }
+    },
+    "E1": {
+      "questions": 100,
+      "execution_accuracy": 0.41,
+      "valid_query_rate": 0.748,
+      "hallucination_rate": 0.115,
+      "mean_attempts": 1.31,
+      "tokens_in": 789804,
+      "tokens_out": 16956,
+      "mean_seconds": 4.074,
+      "accuracy_by_difficulty": {
+        "direct": 0.8,
+        "join": 0.467,
+        "aggregation": 0.467,
+        "combined": 0.167
+      }
+    },
+    "E2": {
+      "questions": 100,
+      "execution_accuracy": 0.12,
+      "valid_query_rate": 0.261,
+      "hallucination_rate": 0.052,
+      "mean_attempts": 2.11,
+      "tokens_in": 1144002,
+      "tokens_out": 80275,
+      "mean_seconds": 15.376,
+      "accuracy_by_difficulty": {
+        "direct": 0.5,
+        "join": 0.167,
+        "aggregation": 0.067,
+        "combined": 0.0
+      }
+    }
+  }
+}
