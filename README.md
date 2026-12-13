@@ -27,6 +27,7 @@ The whole stack runs locally with **Docker Compose**.
 - [Configuration](#configuration)
 - [Pipeline steps](#pipeline-steps)
 - [Running the benchmark](#running-the-benchmark)
+- [Web app for publishing](#web-app-for-publishing)
 - [Metrics](#metrics)
 - [Useful commands](#useful-commands)
 - [Troubleshooting](#troubleshooting)
@@ -89,6 +90,8 @@ olist-kg-benchmark/
 │       └── init/             # SQL run on first start (schemas, tables)
 ├── ontology/
 │   ├── olist.ttl             # TBox: classes, properties, OWL axioms
+│   ├── olist.yaml            # the same ontology as YAML with notes (conditions E1, E2; frozen)
+│   ├── auto_ontology/        # NVIDIA Auto Ontology export (condition C; frozen)
 │   └── shapes.ttl            # SHACL validation shapes
 ├── src/
 │   ├── etl/
@@ -106,8 +109,13 @@ olist-kg-benchmark/
 │       ├── main.py           # the app's pages
 │       ├── streamlit_app.py  # graph explorer over the SPARQL endpoint
 │       ├── benchmark_questions.py  # each question with its gold SQL and SPARQL
+│       ├── query_layout.py   # lays gold queries over lines (also used by the web build)
 │       └── benchmark_results.py  # charts and answers of a benchmark run
 ├── results/                  # benchmark outputs (CSV, JSON, charts)
+├── scripts/
+│   ├── run_slm_benchmark.sh  # the official 100-question run
+│   └── build_web_data.py     # results, questions, ontology → web/data/*.json
+├── web/                      # static web app (frontend only, deployable on Vercel)
 └── requirements.txt
 ```
 
@@ -363,7 +371,22 @@ The listed models are eleven small open models (3B to 26B), run through OpenRout
 
 **Controls.** Same LLM, temperature 0, same prompt template structure, same questions, same data. Only the grounding changes. Before a SPARQL query runs, the harness declares any of the `ex:`, `rdfs:`, `xsd:` and `fn:` prefixes the model used but left out. This was added on 2026-12-11, after seeing small models fail on it, so condition B results saved before then are not comparable with later ones. One exception: `gpt-6-luna` accepts only its default temperature (1), so run it several times and report the range.
 
-Results are written to `results/<run>/<model>/`: `results.jsonl` (one line per question and condition, with the generated query) and `summary.json`. `results/<run>/summary.json` combines all models. Three runs are kept in the repository (see `.gitignore`); new ones stay local. A query that fails to execute gets two retries with the error message.
+Results are written to `results/<run>/<model>/`: `results.jsonl` (one line per question and condition, with the generated query) and `summary.json`. `results/<run>/summary.json` combines all models. Four runs are kept in the repository (see `.gitignore`); new ones stay local. A query that fails to execute gets two retries with the error message.
+
+---
+
+## Web app for publishing
+
+The Streamlit app needs a server (and its graph explorer needs Fuseki). To publish the results, `web/` is a frontend-only copy of the results, questions and ontology pages: plain HTML, CSS and JavaScript with no build step, reading static JSON from `web/data/`.
+
+```bash
+python scripts/build_web_data.py          # rebuild web/data/ after a new run is committed (needs PyYAML)
+python -m http.server 8765 -d web         # preview at http://localhost:8765
+```
+
+- **What is published:** the runs listed in `RUNS` in `scripts/build_web_data.py` (the four committed runs), both question sets with their gold queries, and the ontology with its notes. Nothing else from `results/` is read. The graph explorer is not included: it needs the live Fuseki server.
+- **Deploy on Vercel:** import the GitHub repository, set **Root Directory** to `web` and **Framework Preset** to *Other*, with no build command. Or, with the Vercel CLI: `vercel deploy web --prod`. `web/vercel.json` holds the settings.
+- The overview page's "What the results say" text is written in `web/assets/app.js`; update it when the official results change. The figures themselves come from the data.
 
 ---
 

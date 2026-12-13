@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Olist Ontology Benchmark</title>
+  <meta name="description" content="Do ontologies help small language models write correct database queries? A benchmark over the Olist e-commerce and marketing data.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    // apply the saved theme before the page paints
+    const saved = localStorage.getItem("theme");
+    if (saved) document.documentElement.dataset.theme = saved;
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#/">Olist Ontology Benchmark</a>
+    <nav aria-label="Pages">
+      <a href="#/" data-page="overview">Overview</a>
+      <a href="#/results" data-page="results">Results</a>
+      <a href="#/questions" data-page="questions">Questions</a>
+      <a href="#/ontology" data-page="ontology">Ontology</a>
+      <a id="repo-link" href="https://github.com/amkorwalid/Olist_Ontology_Benchmark" rel="noopener">GitHub</a>
+    </nav>
+    <button id="theme-toggle" type="button" aria-label="Switch between light and dark theme">Theme</button>
+  </header>
+  <main id="page" tabindex="-1">
+    <p class="muted">Loading…</p>
+  </main>
+  <footer class="site-footer">
+    Data: the Olist Brazilian E-Commerce and Marketing Funnel datasets (Kaggle). Results are read from the runs kept in the repository.
+  </footer>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
